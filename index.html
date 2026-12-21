@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#12223b">
 <title>Ridge Rush · 巅峰越野</title>
-<meta name="ridge-rush-mode" content="static">
-<meta name="description" content="只用油门和刹车，挑战雪原、沙海和月球。选一辆车，看看你能跑多远。手机和电脑都能直接玩。">
+<meta name="ridge-rush-endpoint" content="https://ridge-rush-league.rain15967.chatgpt.site">
+<meta name="description" content="只用油门和刹车，挑战雪原、沙海和月球。选一辆车，超越其他车手，冲上六张地图的全服排行榜。手机和电脑都能直接玩。">
 <link rel="canonical" href="https://rain888-ai.github.io/ridge-rush/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23102541%22%2F%3E%3Cpath%20d%3D%22M4%2045%2027%2013l9%2012%207-8%2017%2028H42L29%2028%2017%2045Z%22%20fill%3D%22%23f4fbff%22%2F%3E%3Cpath%20fill%3D%22%23ff9f0a%22%20d%3D%22M9%2053h36l10-13H32l5%205H16Z%22%2F%3E%3C%2Fsvg%3E">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://rain888-ai.github.io/ridge-rush/">
 <meta property="og:title" content="Ridge Rush · 巅峰越野">
-<meta property="og:description" content="只用油门和刹车，挑战雪原、沙海和月球。选一辆车，看看你能跑多远。手机和电脑都能直接玩。">
+<meta property="og:description" content="只用油门和刹车，挑战雪原、沙海和月球。选一辆车，超越其他车手，冲上六张地图的全服排行榜。手机和电脑都能直接玩。">
 <meta property="og:image" content="https://rain888-ai.github.io/ridge-rush/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="赤狐越野停在晴岚山谷的出发线上">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ridge Rush · 巅峰越野">
-<meta name="twitter:description" content="只用油门和刹车，挑战雪原、沙海和月球。选一辆车，看看你能跑多远。手机和电脑都能直接玩。">
+<meta name="twitter:description" content="只用油门和刹车，挑战雪原、沙海和月球。选一辆车，超越其他车手，冲上六张地图的全服排行榜。手机和电脑都能直接玩。">
 <meta name="twitter:image" content="https://rain888-ai.github.io/ridge-rush/share.jpg">
 <meta name="twitter:image:alt" content="赤狐越野停在晴岚山谷的出发线上">
 <link rel="preload" as="image" type="image/webp" href="assets/brand-cded547c7d7d.webp">
@@ -484,6 +484,85 @@ header .replay svg{width:21px;height:21px;color:var(--amber)}
  #panel:has(.replay) h1{font-size:clamp(16px,5.26vw,21px);gap:8px}
 }
 
+/* Track-specific live standings */
+#onlineDriver{position:absolute;right:max(var(--edge),env(safe-area-inset-right));top:calc(var(--top) + var(--ui) + .85em);border:1.5px solid #cfe2f994;padding:.38em .83em .43em;gap:.58em;background:linear-gradient(#152f4bec,#081a33f5);border-radius:.74em;color:white;font-size:clamp(12px,min(1.18vw,2.05vh),18px);box-shadow:0 2px 0 #0a152e}
+#onlineDriver span{max-width:12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#onlineDriver strong{color:#ffe27c;font-weight:700;white-space:nowrap}
+#onlineDriver i,#liveStatus:before{content:"";display:inline-block;width:.53em;height:.53em;border-radius:50%;background:#60f5a3;box-shadow:0 0 .58em #58f7a787;flex:none}
+#onlineDriver.muted i,#liveStatus:not(.connected):before{background:#a5b6d3;box-shadow:none}
+#onlineDriver.muted strong{color:var(--pale)}
+#liveStatus{margin-left:auto;display:flex;align-items:center;gap:.44em;font-size:14px;color:#bcd3ef}
+#liveStatus.connected{color:#91f7c0}
+.standings .table{max-height:min(33svh,335px);min-height:6em}
+.standings .switcher{align-items:center}
+.standings .row{grid-template-columns:39px minmax(0,1fr) 100px 102px;column-gap:8px;min-height:43px;font-size:16px}
+.standings .row b:first-child{display:inline-flex;font-size:20px;justify-content:center;align-items:center;width:30px;line-height:1.34;color:#95b7db}
+.standings .row:nth-child(-n+3) b:first-child{border-radius:8px 4px;box-shadow:inset 0 2px #fff6,0 2px #050e21;transform:skewX(-6deg);background:linear-gradient(#ffdc76,#f49b1a);color:#502703;text-shadow:none}
+.standings .row:nth-child(2) b:first-child{background:linear-gradient(#f0faff,#88acc6);color:#13304d}
+.standings .row:nth-child(3) b:first-child{background:linear-gradient(#ffc399,#ce7146);color:#4a1c0b}
+.standings .row.mine{background:#ffc54214;box-shadow:inset 3px 0 #ffc542}
+.standings em{font:700 11px/1.4 sans-serif;background:#ffcf56;color:#182e4a;border-radius:4px;padding:1px 4px;text-shadow:none;display:inline-block;margin-left:7px;vertical-align:2px}
+.standings .empty img{width:71px;height:auto}
+.standings .empty{padding:17px 0}
+.myLine{display:flex;align-items:center;gap:9px;justify-content:space-between;border-top:1px solid #698cb675;margin-top:7px;padding:12px 2px 1px;font-size:15px}
+.myLine button{justify-content:flex-start;min-width:0;gap:7px;color:#ebf7ff;min-height:30px}
+.myLine span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.myLine svg{width:1em;height:1em;flex:none;color:#8be5fe}
+.myLine strong{white-space:nowrap;color:var(--amber)}
+#panel.standings .foot{margin-top:6px}
+#boardFoot a{color:#95eaff;user-select:text}
+#panel.standings .actions{margin-top:16px}
+.driverSettings label{font-size:16px}
+#driverForm{margin:9px 0}
+.driverSettings .withdrawArea{display:flex;gap:12px;align-items:center;margin:18px 0 2px;color:#fdb8aa;border-top:1px solid #7696b759;padding-top:11px}
+.withdrawArea button{padding-block:6px;font-size:14px;white-space:nowrap}
+#withdrawHint{font-size:12px}
+#leagueResult{background:#081a32a6;border-radius:10px;color:#cde7ff;text-align:center;padding:9px 5px;font-size:15px;margin-top:10px}
+#leagueResult.ranked{color:#ffe47d;background:linear-gradient(90deg,#0b213c44,#996a201c,#0b213c44);border-block:1px solid #ffd05c45}
+#nextTarget.passing{background:linear-gradient(110deg,#073043fa,#0e564df5);font-weight:800;color:#c6ffe5;box-shadow:0 3px #031a2d86,0 0 12px #1bdba64a}
+@media (max-width:600px){
+ .standings .row{grid-template-columns:26px minmax(0,1fr) 60px 70px;font-size:13px;column-gap:5px;min-height:39px}
+ .standings .row b:first-child{width:23px;font-size:17px}
+ .standings .row b:last-child{font-size:18px}
+ .myLine,#liveStatus{font-size:13px}
+ #panel.standings .actions button{font-size:14px;padding:0 8px}
+ .standings .switcher{gap:15px}
+ .standings .tabs button{font-size:13px}
+}
+@media (max-aspect-ratio:89/100){
+ #onlineDriver{font-size:clamp(10px,2.8vw,14px);top:calc(var(--top) + var(--ui) + .85em)}
+ #onlineDriver span{max-width:22vw}
+}
+@media (max-height:490px) and (min-aspect-ratio:89/100){
+ #onlineDriver{font-size:11px}
+ #panel.standings{padding:10px 18px 14px;max-height:96svh}
+ #panel.standings header{margin-bottom:7px}
+ .standings .tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+ .standings .tabs button,.standings .switcher button{font-size:13px;padding:5px 2px}
+ .standings .switcher{margin:5px 0}
+ .standings .row,.myLine{min-height:30px;font-size:13px;padding:3px 4px}
+ .standings .row b:last-child{font-size:19px}
+ .standings .row b:first-child{width:24px;font-size:16px}
+ .standings .table{min-height:55px;max-height:24svh}
+ .standings .empty{display:flex;justify-content:center;padding:6px 0;font-size:14px}
+ .standings .empty img{width:45px}
+ .myLine{margin-top:2px}
+ #panel.standings .foot{margin:0;font-size:11px}
+ #panel.standings .actions{margin-top:8px}
+ #panel.standings .actions button{height:35px;font-size:14px}
+ #leagueResult{font-size:13px;margin:6px 0 2px;padding:4px}
+}
+
+.passedDrivers{color:#89efed;gap:5px;line-height:inherit}
+.passedDrivers svg{width:.62em;height:.8em}
+.table.passedLog{max-height:min(47svh,395px);margin-top:20px}
+.passedLog .row{grid-template-columns:minmax(0,1fr) auto auto;column-gap:15px;text-align:left}
+.passedLog .row b:last-child{min-width:3.3em;color:#ffda65}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes overtake{from{scale:.9;filter:brightness(1.75)}70%{scale:1.045}to{scale:1}}
+ #nextTarget.passing{transform-origin:left center;animation:overtake .23s ease-out}
+}
+
 </style>
 </head>
 <body>
@@ -517,6 +596,7 @@ header .replay svg{width:21px;height:21px;color:var(--amber)}
   <button class="sq metal" data-do="help" aria-label="玩法说明"><svg><use href="#question"/></svg></button>
   <button class="board metal" data-do="board" aria-label="排行榜"><img data-art="trophy" alt=""><span>排行榜</span></button>
  </div>
+ <button data-do="identity" id="onlineDriver" hidden></button>
  <button class="nav prev metal" data-do="prev" aria-label="上一辆车"><svg><use href="#arrow"/></svg></button>
  <button class="nav next metal" data-do="next" aria-label="下一辆车"><svg><use href="#arrow"/></svg></button>
  <div id="chassisTag"></div>
@@ -540,7 +620,7 @@ header .replay svg{width:21px;height:21px;color:var(--amber)}
  <div id="environment"></div>
  <div id="tip" hidden></div>
  <div id="flight" hidden></div>
- <div id="nextTarget"></div>
+ <div id="nextTarget" role="status" aria-live="off"></div>
  <div id="speedometer"><b id="speed">0</b> km/h</div>
  <button class="pedal brake" data-pedal="brake"><i></i>刹车<kbd>←</kbd></button>
  <button class="pedal gas" data-pedal="gas"><i></i>油门<kbd>→</kbd></button>
@@ -752,10 +832,65 @@ function loadArt(progress){
 
 </script>
 <script>
+// Shared by the browser recorder and sync-proof.cjs. Each symbol represents
+// three 120 Hz ticks, low bits first (1 = throttle, 2 = brake, 3 = both).
+const RunFormat = Object.freeze({
+  alphabet:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',
+  // At most 15 minutes and 7,200 characters, allowing an 8 KiB request
+  // with space for a short player name and other submission metadata.
+  maxTicks:120*60*15,
+  maxLength:7200
+});
+
+const RunProof = (() => {
+  const {alphabet,maxTicks,maxLength}=RunFormat;
+  const records=new WeakMap();
+
+  function start(run){
+    records.set(run,{
+      levels:P.upgrades[run.key].slice(),ticks:0,
+      words:new Uint8Array(Math.ceil(maxTicks/3))
+    });
+  }
+
+  function tick(run,gas,brake){
+    const record=records.get(run);
+    if(!record||run.end)return;
+    if(record.ticks>=maxTicks){records.delete(run);return}
+    const i=record.ticks++;
+    record.words[Math.floor(i/3)]|=((gas?1:0)|(brake?2:0))<<((i%3)*2);
+  }
+
+  function seal(run){
+    const record=records.get(run);
+    if(!record||!record.ticks||!run.end||!run.distance)return null;
+    const {ticks,words,levels}=record;
+    let inputs='';
+    // A period plus two base-64 digits and a symbol repeats it 5..4100
+    // times. Alternating controls can still be stored as single symbols.
+    for(let i=0,n=Math.ceil(ticks/3);i<n;){
+      const word=words[i];
+      let count=1;
+      while(count<4100&&i+count<n&&words[i+count]===word)count++;
+      inputs+=count<5 ? alphabet[word].repeat(count) :
+        '.'+alphabet[(count-5)>>6]+alphabet[(count-5)&63]+alphabet[word];
+      if(inputs.length>maxLength)return null;
+      i+=count;
+    }
+    return {v:1,levels:levels.slice(),ticks,inputs};
+  }
+
+  return Object.freeze({start,tick,seal});
+})();
+
+</script>
+<script>
 // Terrain profiles in metres. The road, tyre contact, artwork and pickups share
 // one sampler. Each themed course is a series of deterministic, fuel-to-fuel legs.
 (() => {
   'use strict';
+  // Match the replay solver's rounding at the source of terrain noise.
+  const sin=x=>Math.fround(Math.sin(x)),cos=x=>Math.fround(Math.cos(x));
   function hash(i,n=1) {
     let x=(Math.imul(i,1597334677)+Math.imul(n,3812015801))|0;
     x=Math.imul(x^(x>>>16),2246822507);x=Math.imul(x^(x>>>13),3266489909);
@@ -1110,7 +1245,7 @@ function loadArt(progress){
       if(part.fall)return y+part.fall*u*u*(1-u)*(1-u)*(1-2*u);
       if(!part.shift||x<4)return y;
       const window=4*u*(1-u);
-      return y+part.shift*window*window*(Math.sin(2.78*x)+.59*Math.sin(4.56*x));
+      return y+part.shift*window*window*(sin(2.78*x)+.59*sin(4.56*x));
     }
     function zone(x) {
       if(x<=0)return base;
@@ -1120,9 +1255,9 @@ function loadArt(progress){
     }
     function surface(x) {
       const current=zone(x);
-      if(current==='sand')return .89+.04*Math.cos(x*.61);
-      if(current==='ice')return .24+.014*Math.cos(x*.41);
-      if(current==='rock')return 1.16+.055*Math.cos(x*1.82);
+      if(current==='sand')return .89+.04*cos(x*.61);
+      if(current==='ice')return .24+.014*cos(x*.41);
+      if(current==='rock')return 1.16+.055*cos(x*1.82);
       return traction[current];
     }
     function visible(left,right,warning) {
@@ -1154,6 +1289,10 @@ function loadArt(progress){
 (() => {
   'use strict';
   const dt = 1 / 120;
+  // Standard library transcendental functions can differ in their last
+  // bits across JS engines. Round only their outputs before they enter the
+  // solver so long input replays agree, keeping all integration in doubles.
+  const sin=x=>Math.fround(Math.sin(x)),cos=x=>Math.fround(Math.cos(x));
   const earth = 14.1, tau = 2*Math.PI;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const wrap = a=>a-tau*Math.round(a/tau);
@@ -1186,7 +1325,7 @@ function loadArt(progress){
     // Backward-Euler spring constraint. The offset sets sag at rest so
     // changing mass or preload never changes the displayed ride height.
     const k = mb * tune.spring * (.58 + .42*damp);
-    const c = mb * tune.damper * Math.pow(damp,.85);
+    const c = mb * tune.damper * Math.fround(Math.pow(damp,.85));
     const compliance = 1 / (dt * (c + dt*k));
     const wheel = (drive,i) => {
       const offset = (i/(count-1)*2-1)*l;
@@ -1233,7 +1372,7 @@ function loadArt(progress){
       // Roll response is a property of the chassis. It stays constant
       // over a flight regardless of height, pitch or distance to the next hill.
       spinRate:3.12*s.air,
-      spinResponse:3.6*Math.pow(1/tune.inertia,.4),
+      spinResponse:3.6*Math.fround(Math.pow(1/tune.inertia,.4)),
       sag:mb*gravity/(count*k), compliance, springRate:k/(c+dt*k),
       bump:tune.stroke*(.92+damp*.08),
       droop:tune.stroke*1.16*(.94+damp*.06)
@@ -1366,7 +1505,7 @@ function loadArt(progress){
 
   function grade(car,x){
     const r=car.spec.wheelbase*.5;
-    return Math.atan((car.ground(x+r)-car.ground(x-r))/(2*r));
+    return Math.fround(Math.atan((car.ground(x+r)-car.ground(x-r))/(2*r)));
   }
 
   // Pedals apply signed pitch torque. Passive angular drag lets the pilot
@@ -1385,7 +1524,7 @@ function loadArt(progress){
   function step(car,gas,brake) {
     if (car.crashed) return;
     const s=car.spec, b=car.body, wheels=car.wheels;
-    const ux=Math.cos(car.angle), uy=Math.sin(car.angle);
+    const ux=cos(car.angle), uy=sin(car.angle);
     const pedal=clamp(+gas||0,0,1), left=clamp(+brake||0,0,1);
     car.throttle += (pedal-car.throttle)*.195;
     car.brake += (left-car.brake)*.275;
@@ -1407,7 +1546,8 @@ function loadArt(progress){
     // Low gear can pull from a standstill on an incline. The taper near
     // the redline still lets the car gather extra speed down a mountain.
     const effort = (car.tune.torque+Math.max(0,uy)*4.15) * s.power;
-    let power = f*effort*clamp(1-.84*Math.pow(Math.max(0,fwd)/peak,5),0,1);
+    const ratio=Math.max(0,fwd)/peak, squared=ratio*ratio;
+    let power = f*effort*clamp(1-.84*(squared*squared*ratio),0,1);
     // A traction strip feeds the driven wheels. Closing the throttle or
     // braking turns off the extra drive. There is no vertical boost.
     if(pad)power+=18*f*s.mass*clamp((peak-fwd)*.34,0,1);
@@ -1518,8 +1658,8 @@ function loadArt(progress){
         }
       }
     }
-    car.x=b.x+car.h*Math.sin(car.angle);
-    car.y=b.y-car.h*Math.cos(car.angle);
+    car.x=b.x+car.h*sin(car.angle);
+    car.y=b.y-car.h*cos(car.angle);
     car.vx=b.vx; car.vy=b.vy;
   }
 
@@ -5281,19 +5421,27 @@ function render(t,run,dt=0){
      item(pickup.type,x,y,Math.max(8,px*(pickup.type==='coin'?.292:.49)),t+pickup.x*.17)
    }
    let previousLabel=-Infinity;
-   for(const m of run.markers){
+   for(let i=run.nextMarker||0;i<run.markers.length;i++){
+     const m=run.markers[i];
      const x=(m.distance-left)*px;
-     if(x<-170||x>w+180||m.passed)continue;
+     if(x>w+180)break;
+     if(x<-170||m.passed)continue;
+     let tied=0;
+     while(run.markers[i+1]?.distance===m.distance){
+       const peer=run.markers[++i];
+       if(!peer.passed&&peer.kind==='player')tied++;
+     }
      const y=base-ground(m.distance)*px;
      const yy=Math.max(h*.295,Math.min(h*.686,y-3.38*px));
-     const text=m.label+'  '+m.distance+'m';
-     g.save();g.textAlign='center';g.font='900 '+clamp(px*.21,13,20)+'px Microsoft YaHei,sans-serif';
-     const tw=g.measureText(text).width+26;
+     const rank=m.rank?'#'+m.rank+'  ':'', others=tied?' +'+tied:'';
+     const text=rank+m.label+others+'  ·  '+m.distance+' m';
+     g.save();g.textAlign='center';g.textBaseline='middle';g.font='900 '+clamp(px*.21,13,20)+'px Microsoft YaHei,sans-serif';
+     const tw=Math.min(w*.78,340,g.measureText(text).width+26);
      if(x-tw/2<previousLabel){g.restore();continue}
      previousLabel=x+tw/2+8;
-     g.save();g.strokeStyle='#fff9cc';g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(x,yy);g.lineTo(x,y);g.stroke();g.restore();
+     g.save();g.strokeStyle=m.color;g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(x,yy);g.lineTo(x,y);g.stroke();g.restore();
      g.fillStyle='#10223eee';g.strokeStyle=m.color;g.lineWidth=2;g.beginPath();g.roundRect(x-tw/2,yy-17,tw,34,9);g.fill();g.stroke();
-     g.fillStyle='#fffbe0';g.fillText(text,x,yy+6);g.restore()
+     g.fillStyle='#fffbe0';g.fillText(text,x,yy+1,tw-18);g.restore()
    }
  }
  if(run?.fx){
@@ -5381,7 +5529,176 @@ return {render,prepare,resize,thumb,ui,emit,stepEffects,precut,crash,remember,re
 
 </script>
 <script>
-// This module has no startup side effects. Only an explicit submit writes a record.
+// The public build uses one browser-held key. Only its derived driver ID is public.
+function createLeague(endpoint, tracks, cars, validName, valid) {
+  'use strict';
+  const prefix='ridge-rush-league-v2:';
+  const volatile=new Map(),listeners=new Set(),cache=new Map();
+  const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+  const store=(k,v)=>{
+    if(v==null)volatile.delete(k);else volatile.set(k,v);
+    try{if(v==null)localStorage.removeItem(prefix+k);else localStorage.setItem(prefix+k,JSON.stringify(v))}catch{}
+  };
+  const read=k=>{
+    try{return JSON.parse(localStorage.getItem(prefix+k))??volatile.get(k)}catch{return volatile.get(k)}
+  };
+  const queueKey=t=>'pending:'+t;
+  const pending=t=>read(queueKey(t));
+  let key=read('key'),id='',running=false,flushing=null,tail=Promise.resolve(),paused=false;
+  const sequence=new Map();
+  const emit=(track,score,reason)=>{
+    for(const f of listeners)f(track,score,reason);
+  };
+  const init=async()=>{
+    try{
+      if(!/^[a-f0-9]{64}$/.test(key)){
+        key=hex(crypto.getRandomValues(new Uint8Array(32)));
+        store('key',key);
+      }
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ridge-rush/driver/v1/'+key));
+      id=hex(new Uint8Array(hash).subarray(0,16));
+    }catch{key=null}
+  };
+  const ready=init();
+  const name=()=>validName(read('name'))?read('name'):'车手·'+id.slice(0,5).toUpperCase();
+  const enabled=()=>!paused && !!key && read('enabled')!==false;
+  const self=row=>row?.id===id;
+  function validBoard(b,track) {
+    if(b?.schema!=='ridge-rush/board/v2'||b.track!==track||
+       !Number.isSafeInteger(b.total)||b.total<0||
+       !Array.isArray(b.entries)||b.entries.length!==Math.min(100,b.total)||
+       !Array.isArray(b.rivals)||b.rivals.length>400)return false;
+    const rowOK=r=>valid(r)&&/^[a-f0-9]{32}$/.test(r.id)&&r.mine===self(r);
+    if(b.rank!==null&&(!Number.isSafeInteger(b.rank)||b.rank<1||b.rank>b.total||
+       !valid(b.personal)||b.personal.rank!==b.rank))return false;
+    if(b.entries.some((r,i)=>!rowOK(r)||r.rank!==i+1||r.mine!==(b.rank===r.rank)||
+        (i>0&&b.entries[i-1].distance<r.distance)))return false;
+    return b.rivals.every(r=>rowOK(r)&&!r.mine);
+  }
+  function offline(track,from,reason){
+    const old=cache.get(track);
+    return {track,from,entries:[],rivals:[],rank:null,...old,online:false,reason};
+  }
+  async function request(track,from=0,payload){
+    await ready;
+    if(!tracks.includes(track))return offline(track,from,'track');
+    const seq=(sequence.get(track)||0)+1;
+    sequence.set(track,seq);
+    let timer,score;
+    try{
+      const controller=new AbortController();
+      timer=setTimeout(()=>controller.abort(),payload?10000:5400);
+      const url=new URL('/api/ridge-rush/v2/board/'+track,endpoint);
+      if(!payload&&id)url.searchParams.set('me',id);
+      url.searchParams.set('from',String(from));
+      const response=await fetch(url,{
+        method:payload?'POST':'GET',
+        headers:payload?{'Content-Type':'text/plain;charset=UTF-8'}:{},
+        body:payload?JSON.stringify({...payload,key}):undefined,
+        mode:'cors',cache:'no-store',redirect:'error',credentials:'omit',
+        referrerPolicy:'no-referrer',signal:controller.signal
+      });
+      if(!response.ok){
+        const reject=payload&&[400,413,422].includes(response.status);
+        score=offline(track,from,reject?'rejected':'network');
+      }else{
+        const b=await response.json();
+        if(!validBoard(b,track))throw Error('Invalid response');
+        score={...b,from,online:true,received:Date.now()};
+      }
+    }catch{score=offline(track,from,'network')}
+    finally{clearTimeout(timer)}
+    // Older reads must never move the visible board back behind an accepted write.
+    if(!payload&&sequence.get(track)!==seq)return cache.get(track)||score;
+    if(score.online){
+      if(payload)sequence.set(track,1+sequence.get(track));
+      cache.set(track,score);
+    }
+    return score;
+  }
+  function serialize(fn){
+    const work=tail.then(fn,fn);
+    tail=work.catch(()=>{});
+    return work;
+  }
+  async function flushOne(track){
+    const item=pending(track);
+    if(!enabled()||!item||item.owner!==id)return null;
+    const result=await request(track,0,{action:'score',name:name(),car:item.car,distance:item.distance,proof:item.proof});
+    if((result.online||result.reason==='rejected')&&pending(track)?.stamp===item.stamp)store(queueKey(track),null);
+    emit(track,result,result.online?'score':result.reason);
+    return result;
+  }
+  function flush(){
+    if(flushing||!enabled())return flushing;
+    flushing=serialize(async()=>{
+      await ready;
+      for(const t of tracks){
+        if(!enabled())break;
+        if(pending(t))await flushOne(t);
+      }
+    }).finally(()=>{flushing=null});
+    return flushing;
+  }
+  function finish(track,car,distance,proof){
+    return serialize(async()=>{
+      await ready;
+      if(!enabled()||!distance)return 'local';
+      const best=cache.get(track)?.personal?.distance||0;
+      if(best>=distance && !pending(track))return 'kept';
+      const old=pending(track);
+      if(!proof && !old)return 'limit';
+      if(proof&&(!old||old.distance<distance||old.owner!==id)){
+        store(queueKey(track),{owner:id,car,distance,proof,stamp:Date.now()+'-'+Math.random()});
+      }
+      const score=await flushOne(track);
+      return score?.online?(score.personal?.distance===distance?'synced':'kept'):
+        score?.reason==='rejected'?'rejected':'queued';
+    });
+  }
+  function rename(track,newName){
+    return serialize(async()=>{
+      await ready;
+      if(!validName(newName)||!key)return false;
+      const result=await request(track,0,{action:'name',name:newName});
+      if(!result.online)return false;
+      store('name',newName);cache.clear();cache.set(track,result);emit(track,result,'name');return true;
+    });
+  }
+  function setEnabled(value){
+    store('enabled',!!value);
+    if(!value)for(const t of tracks)store(queueKey(t),null);
+  }
+  function withdraw(track){
+    paused=true;
+    return serialize(async()=>{
+      await ready;
+      if(!key)return false;
+      const result=await request(track,0,{action:'withdraw'});
+      if(!result.online)return false;
+      setEnabled(false);cache.clear();cache.set(track,result);emit(track,result,'withdraw');return true;
+    }).finally(()=>{paused=false});
+  }
+  function connect(listener){
+    listeners.add(listener);
+    if(running)return;
+    running=true;
+    addEventListener('online',flush);
+    addEventListener('storage',e=>{
+      if(e.key===prefix+'key'&&read('key')!==key)paused=true;
+      if(e.key?.startsWith(prefix)&&e.newValue===null)volatile.delete(e.key.slice(prefix.length));
+    });
+    setInterval(()=>{if(!document.hidden&&navigator.onLine&&tracks.some(pending))flush()},16000);
+    ready.then(flush);
+  }
+  return Object.freeze({global:true,localOnly:false,ready,load:request,finish,flush,connect,
+    name,enabled,setEnabled,withdraw,rename,validName,pending:t=>!!pending(t),available:()=>!!id,
+    url:t=>new URL('/?track='+t,endpoint).href});
+}
+
+</script>
+<script>
+// Local files, a private LAN server and the public site each have separate records.
 (() => {
   'use strict';
   const host = typeof window === 'undefined' ? globalThis : window;
@@ -5396,6 +5713,11 @@ return {render,prepare,resize,thumb,ui,emit,stepEffects,precut,crash,remember,re
     /^[\p{L}\p{M}\p{N} _.·-]{1,16}$/u.test(s) && /[\p{L}\p{N}]/u.test(s);
   const valid = row => row && cars.includes(row.car) && validName(row.name) &&
     Number.isSafeInteger(row.distance) && row.distance > 0 && row.distance <= 1000000;
+  const endpoint = doc?.querySelector?.('meta[name="ridge-rush-endpoint"]')?.content;
+  if(!localOnly&&endpoint){
+    host.Rankings=createLeague(endpoint,tracks,cars,validName,valid);
+    return;
+  }
   async function board(track, score) {
     let timer;
     try {
@@ -5422,7 +5744,7 @@ return {render,prepare,resize,thumb,ui,emit,stepEffects,precut,crash,remember,re
         if (!valid(row) || typeof row.mine !== 'boolean' ||
             (entries.length && row.distance > entries[entries.length - 1].distance) ||
             row.mine !== (body.rank === entries.length + 1)) return offline();
-        entries.push({name:row.name, distance:row.distance, car:row.car, mine:row.mine});
+        entries.push({id:row.id,name:row.name, distance:row.distance, car:row.car, mine:row.mine});
       }
       return {online:true, entries, rank:body.rank};
     } catch {
@@ -5443,6 +5765,151 @@ return {render,prepare,resize,thumb,ui,emit,stepEffects,precut,crash,remember,re
     }
   });
 })();
+
+</script>
+<script>
+// Live rows update in place so refreshes never steal focus or reset a scroll position.
+function createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,localRows,openBoard,close,getPage,getTrack,installArt}){
+  const L=Rankings;
+  let originBoard=false,lastRows='';
+  function badge(){
+    const el=$('onlineDriver');
+    const b=boards[P.track],on=L.enabled();
+    const status=on?'自动上榜':'仅本机';
+    const label=L.available()?L.name():'本机车手';
+    el.innerHTML='<i></i><span>'+escapeHTML(label)+'</span><strong>'+(on&&b?.rank?'#'+b.rank:status)+'</strong>';
+    el.classList.toggle('muted',!on||b?.online===false);
+    el.hidden=false;
+    el.setAttribute('aria-label',label+'，'+status+'。修改昵称和上榜设置');
+  }
+  function row(r,i,local){
+    const who=local?'本机车手':escapeHTML(r.name);
+    return '<div class="row'+(r.mine?' mine':'')+'"><b>'+(r.rank||i+1)+'</b><span title="'+who+'">'+who+
+      (r.mine?'<em>我</em>':'')+'</span><small>'+Garage[r.car].name+'</small><b>'+r.distance+' m</b></div>'
+  }
+  function update(){
+    if(getPage()!=='board'||!$('liveRows'))return;
+    const track=getTrack(),b=boards[track],local=!!$('liveRows').dataset.local;
+    const rows=local?localRows(track):b?.entries||[];
+    if(!local){
+      const stat=$('liveStatus');
+      stat.className=b?.online?'connected':'';
+      stat.textContent=!b?'连接中':b.online?'实时 · '+b.total+' 人':'离线';
+      const mine=b?.personal;
+      $('myPlace').textContent=!L.enabled()?'自动上榜已关':L.pending(track)?'等待同步':
+        mine?'第 '+mine.rank+' 名 · '+mine.distance+' m':'暂未上榜';
+      $('myDriver').textContent=L.name();
+      if(!$('boardFoot').dataset.link)$('boardFoot').textContent=b?.online===false?'暂时无法同步。你可以继续跑，联网后会自动重试。':
+        '每人每图只保留最远成绩，展示前 100 名。同距离先到者在前。';
+    }
+    const empty=local?'还没有本机成绩':!b?'正在连接全服排行榜…':b.online?'还没有人上榜，来抢第一名！':'暂时无法连接，稍后自动重试';
+    const html=rows.length?rows.map((r,i)=>row(r,i,local)).join(''):
+      '<div class="empty">'+art('trophy')+'<span>'+empty+'</span></div>';
+    if(lastRows!==html){
+      const area=$('liveRows'),top=area.scrollTop;
+      area.innerHTML=html;lastRows=html;area.scrollTop=top;
+      if(!rows.length)installArt()
+    }
+  }
+  function view(track,local){
+    const tabs=trackKeys.map(t=>btn('show-'+t,Trails[t].name,t===track?'active':'plain')).join('');
+    const html='<div class="tabs">'+tabs+'</div><div class="switcher">'+
+      btn('shared','全服榜',local?'plain':'active')+btn('local','本机纪录',local?'active':'plain')+
+      (local?'':'<span id="liveStatus" role="status">连接中</span>')+'</div>'+
+      '<div id="liveRows" data-local="'+(local?'yes':'')+'" class="table" tabindex="0" aria-label="距离排名"></div>'+
+      (local?'':'<div class="myLine"><button data-do="identity" aria-label="修改昵称和上榜设置"><span id="myDriver"></span>'+
+        '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 13 10-10 4 4-10 10H3zM11 5l4 4"/></svg></button><strong id="myPlace"></strong></div>')+
+      '<p class="foot" id="boardFoot">'+(local?'当前浏览器按地图保留成绩最好的 20 局。':'')+'</p>'+
+      '<div class="actions">'+btn('shareboard',svg('flag')+' 分享榜单')+btn('challenge-'+track,'挑战'+Trails[track].name,'gold')+'</div>';
+    modal('board','距离排行榜',html,'medium standings');
+    lastRows='';update()
+  }
+  function back(){
+    if(originBoard)openBoard(getTrack());
+    else close();
+  }
+  function identity(){
+    originBoard=getPage()==='board';
+    const track=originBoard?getTrack():P.track;
+    const html='<div class="driverSettings"><label for="nick">公开昵称</label>'+
+      '<form id="driverForm"><input id="nick" required maxlength="16" autocomplete="off" spellcheck="false" aria-label="公开昵称">'+
+      '<button type="submit" class="gold">保存昵称</button></form>'+
+      '<p class="foot">可用 1 至 16 个汉字、字母或数字。改名会同时更新六张地图。</p>'+
+      '<label class="setMarkers">完赛后自动上榜<input type="checkbox" id="autoRank" '+(L.enabled()?'checked':'')+'></label>'+
+      '<p class="foot">开启后公开昵称、地图、车辆和最远距离。服务器用本局操作和升级等级验证成绩，不保存操作录像。关掉后保留已上榜的纪录。</p>'+
+      '<p class="foot">车手身份仅保存在此浏览器，清除网站数据会失去对旧纪录的管理权限。</p>'+
+      '<div class="withdrawArea"><button type="button" id="withdraw">从所有地图撤榜</button><span id="withdrawHint"></span></div>'+
+      '<div class="actions">'+btn('backDriver','完成','metal')+'</div></div>';
+    modal('identity','我的车手',html,'narrow');
+    $('nick').value=L.name();
+    const form=$('driverForm'),auto=$('autoRank'),remove=$('withdraw'),hint=$('withdrawHint');
+    let active=false,armed=false;
+    function lock(v){active=v;auto.disabled=remove.disabled=form.querySelector('button').disabled=v}
+    auto.onchange=()=>{L.setEnabled(auto.checked);badge();toast(auto.checked?'下一局开始自动上榜':'已停止自动上榜')};
+    $('nick').oninput=()=>{armed=false;remove.textContent='从所有地图撤榜';hint.textContent=''};
+    form.onsubmit=async e=>{
+      e.preventDefault();if(active)return;
+      const value=$('nick').value.trim().normalize('NFC');
+      if(!L.validName(value)){toast('昵称请用 1 至 16 个汉字、字母或数字');return}
+      lock(true);const ok=await L.rename(track,value);lock(false);
+      if(!$('panel').contains(form))return;
+      if(ok){badge();back();toast('已更新车手昵称')}else toast('未能改名，请联网后重试')
+    };
+    remove.onclick=async()=>{
+      if(!armed){
+        armed=true;remove.textContent='确认全部撤榜';hint.textContent='将清除六张地图的公开成绩，并关闭自动上榜。';return
+      }
+      lock(true);const ok=await L.withdraw(track);lock(false);
+      if(!$('panel').contains(form))return;
+      if(ok){badge();back();toast('已撤榜，本机纪录保留')}else toast('撤榜失败，请联网后重试')
+    }
+  }
+  async function share(){
+    const track=getTrack(),url=L.url(track);
+    try{
+      if(navigator.share){await navigator.share({title:'巅峰越野 · '+Trails[track].name+'全服榜',url});return}
+      await navigator.clipboard.writeText(url);toast('已复制这张地图的榜单链接')
+    }catch(err){
+      if(err.name==='AbortError')return;
+      const foot=$('boardFoot');if(!foot)return;foot.dataset.link='true';
+      const a=document.createElement('a');a.href=url;a.rel='noopener noreferrer';a.target='_blank';
+      a.textContent='打开 '+Trails[track].name+' 的全服榜单';foot.replaceChildren(a)
+    }
+  }
+  function remember(current){
+    const log=current.passLog??=new Map();
+    for(const m of current.markers){
+      if(m.kind==='player'&&current.passedIds.has(m.id)&&!log.has(m.id))
+        log.set(m.id,{name:m.label,distance:m.distance,car:m.car,rank:m.rank})
+    }
+  }
+  function history(current){
+    if(!current?.passLog?.size)return;
+    const list=Array.from(current.passLog.values()).sort((a,b)=>b.distance-a.distance);
+    const html='<p class="detail">'+Trails[current.track].name+'　·　本局 '+current.distance+' m</p>'+
+     '<div class="table passedLog">'+list.map(r=>'<div class="row"><span>'+escapeHTML(r.name)+'</span><small>'+
+      (Garage[r.car]?.name||'')+'</small><b>'+r.distance+' m</b></div>').join('')+'</div>'+
+      '<div class="actions">'+btn('close','返回结算')+btn('board','查看全服榜','gold')+'</div>';
+    modal('passed','超越了 '+current.passes+' 位车手',html,'narrow')
+  }
+  function summary(current){
+    if(getPage()!=='result'||!$('leagueResult')||!current)return;
+    const b=boards[current.track],el=$('leagueResult');
+    const status=current.leagueStatus,rank=b?.rank;
+    let msg=rank?'全服第 '+rank+' 名　·　'+b.total+' 位车手':'本图暂未上榜';
+    if(!L.enabled())msg='仅保存在本机';
+    else if(!current.distance)msg=rank?msg:'跑出 1 米即可上榜';
+    else if(status==='limit')msg='本局超过校验上限，已保存在本机';
+    else if(status==='rejected')msg='本局校验未通过，已保存在本机';
+    else if(status==='saving')msg='正在校验本局成绩…';
+    else if(L.pending(current.track))msg='成绩已保存，联网后自动同步';
+    else if(!b?.online)msg='暂时离线，已保存本机成绩';
+    else if(status==='synced'&&rank===1)msg='全服第一名　·　'+Trails[current.track].name;
+    el.textContent=msg;
+    el.classList.toggle('ranked',!!rank&&!!b?.online);
+  }
+  return {view,update,identity,badge,summary,share,back,remember,history};
+}
 
 </script>
 <script>
@@ -5997,26 +6464,47 @@ return {render,prepare,resize,thumb,ui,emit,stepEffects,precut,crash,remember,re
 // The race clock, pickups and scoring all advance on the same ticks as the suspension.
 (() => {
   'use strict';
-  const practice = [
-    [34,'阿岚'],[61,'小熊'],[119,'风铃'],[183,'麦克'],[267,'青松'],
-    [348,'阿飞'],[465,'七七'],[625,'夜航'],[850,'小鹿'],[1200,'野火'],[1800,'疾风']
-  ];
+  function hideTargets(run) {
+    run.markers.length = 0;
+    run.nextMarker = 0;
+    run.passQueue.length = 0;
+    run.passUntil = 0;
+    run.passText = '';
+    run.boardLoaded = true;
+  }
   function targets(run, board) {
-    const rivals = (board?.entries || []).filter(e => !e.mine);
-    const list = [];
-    function mark(distance,label,color,kind) {
-      // Reloading the board mid-run must never score a second pass.
-      list.push({distance,label,color,kind,passed:run.distance > distance});
-    }
-    if (P.markers) {
-      if (rivals.length) {
-        for (const e of rivals) mark(e.distance,e.name,'#5be0ff','player');
-      } else {
-        for (const [m,name] of practice) mark(m,'陪练·'+name,'#a7f2e1','demo');
+    if (run.end) return;
+    if (!P.markers) return hideTargets(run);
+    run.markers = [];
+    run.nextMarker = 0;
+    const rows = board?.rivals ?? board?.entries;
+    if (board?.online !== false && (!board?.track || board.track === run.track) && Array.isArray(rows)) {
+      // Catch the first sprint, then only crossings since a poll was sent.
+      // A new submission behind the driver is not a pass.
+      const sentAt = Number.isSafeInteger(board.from) && board.from>=0 ? board.from : run.distance;
+      const from = run.boardLoaded ? Math.min(run.distance,sentAt) : 0;
+      run.boardLoaded = true;
+      const rivals = new Map(), own = new Set();
+      for (const row of rows) {
+        if (!row || typeof row.id !== 'string' || !row.id.trim()) continue;
+        if (row.mine) { own.add(row.id); continue; }
+        if ((row.track && row.track !== run.track) || (row.kind && row.kind !== 'player') ||
+            !Number.isSafeInteger(row.distance) || row.distance <= 0 ||
+            typeof row.name !== 'string' || !row.name.trim()) continue;
+        const previous = rivals.get(row.id);
+        if (!previous || previous.distance < row.distance) rivals.set(row.id,row);
       }
-      if (run.best) mark(run.best,'个人最佳','#ffcd43','self');
+      for (const {id,name,distance,rank,car} of rivals.values()) {
+        if (own.has(id)) continue;
+        run.markers.push({distance,label:name,color:'#5be0ff',kind:'player',
+          passed:run.passedIds.has(id) || distance < from,id,rank,car});
+      }
     }
-    run.markers = list.sort((a,b)=>a.distance-b.distance);
+    if (run.best) run.markers.push({distance:run.best,label:'个人最佳',color:'#ffcd43',kind:'self',
+      passed:run.bestPassed || run.distance > run.best,id:null,rank:null,car:null});
+    run.markers.sort((a,b)=>a.distance-b.distance || (a.kind==='self')-(b.kind==='self') ||
+      (a.rank || 0)-(b.rank || 0));
+    checkTargets(run);
   }
 
   function start(board, notice=()=>{}) {
@@ -6026,6 +6514,8 @@ return {render,prepare,resize,thumb,ui,emit,stepEffects,precut,crash,remember,re
     const run = {
       key,track,road,car,notice,items:[],markers:[],particles:[],
       distance:0,best:pb(track),earned:0,passes:0,seconds:0,end:null,
+      passedIds:new Set(),bestPassed:false,boardLoaded:false,
+      passQueue:[],passText:'',passUntil:0,nextMarker:0,
       fuel:1,toFuel:0,section:0,station:0,airAngle:0,flips:0,
       backflips:0,frontflips:0,longest:0,wheelie:0,wheelieNow:0,wheeliePaid:0,
       activeZone:road.zone(0),boostLeft:0,
@@ -6114,18 +6604,49 @@ return {render,prepare,resize,thumb,ui,emit,stepEffects,precut,crash,remember,re
     }
   }
 
-  function checkTargets(run){
-    let count=0,last,best=false;
-    for(const m of run.markers){
-      if(m.distance>=run.distance)break;
-      if(m.passed)continue;
-      m.passed=true;
-      if(m.kind==='self')best=true;
-      else{run.passes++;count++;last=m.label}
+  function queuePass(run,marker) {
+    const queue=run.passQueue, last=queue[queue.length-1];
+    // Display ties together. At high density keep the HUD close to the car
+    // by combining a burst of records into the last pending announcement.
+    if (last && (last.end===marker.distance || queue.length>=3)) {
+      last.count++;
+      if (last.count===2 && last.end===marker.distance) last.second=marker.label;
+      last.start=Math.min(last.start,marker.distance);
+      last.end=Math.max(last.end,marker.distance);
+    } else {
+      queue.push({label:marker.label,start:marker.distance,end:marker.distance,count:1});
     }
-    if(!best&&!count)return;
-    RallyAudio.pass();
-    run.notice(best?'刷新个人最佳！':count===1?'超越 '+last:'一次超越 '+count+' 位对手',2,'pass');
+  }
+  function checkTargets(run){
+    if (!P.markers) {
+      if (run.markers.length || run.passUntil) hideTargets(run);
+      return;
+    }
+    let best=false;
+    while (run.nextMarker<run.markers.length) {
+      const m=run.markers[run.nextMarker];
+      if (m.distance>=run.distance) break;
+      run.nextMarker++;
+      if (m.passed) continue;
+      m.passed=true;
+      if (m.kind==='self') {
+        best=true;
+        run.bestPassed=true;
+      } else {
+        run.passedIds.add(m.id);
+        run.passes=run.passedIds.size;
+        queuePass(run,m);
+      }
+    }
+    if (best) run.notice('刷新个人最佳！',2);
+    if (run.passQueue.length && run.seconds>=run.passUntil) {
+      const {label,second,start,end,count}=run.passQueue.shift();
+      const names=count===1?label:count===2 && second?label+'、'+second:label+' 等 '+count+' 人';
+      const metres=start===end?start:start+'–'+end;
+      run.passText='超越 '+names+' · '+metres+' m';
+      run.passUntil=run.seconds+(run.passQueue.length?1.1:1.4);
+      RallyAudio.pass();
+    } else if (best) RallyAudio.pass();
   }
 
   function goal(run,v){
@@ -6255,6 +6776,22 @@ const held=new Map();
 const level=k=>1+P.upgrades[k].reduce((a,b)=>a+b,0);
 const text=(id,txt)=>{if($(id).textContent!==String(txt))$(id).textContent=txt};
 const escapeHTML=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const shared=!!Rankings.global;
+const league=shared?createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,localRows,openBoard,close,
+ getPage:()=>page,getTrack:()=>boardTrack,installArt}):null;
+const pulls={},generations={};
+function applyBoard(track,board,reason){
+ if(reason){
+   if(reason==='withdraw'||reason==='name'){
+     for(const t of trackKeys){delete boards[t];generations[t]=(generations[t]||0)+1}
+   }else generations[track]=(generations[track]||0)+1;
+ }
+ boards[track]=board;
+ if(!shared)return;
+ if(mode==='home')league.badge();
+ if(page==='board'&&boardTrack===track)league.update();
+ if(page==='result'&&run?.track===track)league.summary(run)
+}
 function save(){
  if(!persist())toast('浏览器无法保存进度，本次游戏仍可继续');
 }
@@ -6263,12 +6800,7 @@ function toast(msg){
  clearTimeout(toastTimer);text('toast',msg);$('toast').hidden=false;
  toastTimer=setTimeout(()=>$('toast').hidden=true,1850)
 }
-function notice(msg,priority=0,kind=''){
- // Keep the live angle visible right up to touchdown. A pass in mid-air
- // belongs next to the rival's marker, away from the attitude readout.
- if(kind==='pass'&&run?.car.airtime>.23){
-   run.passText=msg;run.passUntil=run.seconds+1.3;return
- }
+function notice(msg,priority=0){
  if(tipLeft>.35&&priority<tipPriority)return;
  tipLeft=priority>=3?1.66:priority===2?1.27:1.05;tipPriority=priority;
  $('tip').hidden=false;$('tip').classList.toggle('earned',priority>=3);text('tip',msg)
@@ -6292,7 +6824,8 @@ function status(){
  $('canBuy').hidden=!P.upgrades[P.car].some(n=>cost(n)&&cost(n)<=P.coins);
  $('miniMap').src=A[P.track].src;$('miniMap').style.objectPosition=skyPosition(P.track);
  $('chassisTag').innerHTML='<b>#'+Garage[P.car].num+'</b> '+Garage[P.car].type+'<i></i>'+Trails[P.track].feature;
- Scene.thumb(P.car,$('mini'))
+ Scene.thumb(P.car,$('mini'));
+ if(shared)league.badge()
 }
 function modal(key,title,html,width='',aside='',close=true){
  if(!page)focusBefore=document.activeElement;
@@ -6312,6 +6845,7 @@ function home(){
  clearHeld();RallyAudio.stop();run=null;mode='home';hide();status();
  $('hud').hidden=true;$('homeScreen').hidden=false;last=performance.now();
  $('tip').hidden=true;$('flight').hidden=true;
+ if(shared)loadBoard(P.track)
 }
 function close(){
  if(page==='pause'){resume();return}
@@ -6378,7 +6912,7 @@ function help(){
  '<strong>升级</strong><span>金币可升级车辆。每张地图完成首次挑战另奖 100 金币。</span>'+
  '<strong>键盘</strong><span>→ 或 D 加速，← 或 A 刹车。Esc 暂停，R 重新开始。</span></div>'+
  '<label class="setMarkers">显示个人纪录与超越提示<input type="checkbox" id="markers" '+(P.markers?'checked':'')+'></label>'+
- '<p class="foot">'+(Rankings.localOnly?'成绩仅保存在当前浏览器。赛道上的陪练不参与排名。':'没有同服对手时会显示陪练。陪练成绩不会进入排行榜。')+'</p><div class="actions">'+btn('close','知道了','gold')+'</div>','narrow');
+ '<p class="foot">'+(shared?'每张地图独立排名。超过其他车手的最远距离时会提示对方昵称。可在车库点击昵称设置自动上榜。':Rankings.localOnly?'成绩仅保存在当前浏览器。':'超越提示按此服务器的真实成绩计算。')+'</p><div class="actions">'+btn('close','知道了','gold')+'</div>','narrow');
  $('markers').onchange=()=>{P.markers=$('markers').checked;save()}
 }
 function localRows(track){
@@ -6387,10 +6921,19 @@ function localRows(track){
  if(best&&!rows.some(r=>r.distance===best))rows.push({track,car:carKeys.find(k=>pb(track,k)===best),distance:best});
  return rows.sort((a,b)=>b.distance-a.distance).slice(0,20)
 }
-async function loadBoard(track){
- const score=await Rankings.load(track);boards[track]=score;return score
+async function loadBoard(track,from=0){
+ const generation=generations[track]||0;
+ if(pulls[track]?.from===from&&pulls[track].generation===generation)return pulls[track].task;
+ const item={from,generation};
+ pulls[track]=item;
+ item.task=Rankings.load(track,from).then(score=>{
+   if(item!==pulls[track]||(generations[track]||0)!==generation)return boards[track]||score;
+   applyBoard(track,score);return score
+ }).finally(()=>{if(pulls[track]===item)delete pulls[track]});
+ return item.task
 }
 function boardView(){
+ if(shared){league.view(boardTrack,boardLocal);return}
  const track=boardTrack,local=boardLocal;
  const board=boards[track];
  const tabs=trackKeys.map(t=>btn('show-'+t,Trails[t].name,t===track?'active':'plain')).join('');
@@ -6410,8 +6953,8 @@ function boardView(){
   '<div class="table">'+body+'</div>'+
   (!local&&rank?'<div id="boardStatus">我的名次　#'+rank+'</div>':'');
  if(canSubmit)html+='<form id="submitForm"><input id="nick" placeholder="输入上榜昵称" aria-label="上榜昵称" required maxlength="16" autocomplete="off"><button class="gold" type="submit">提交 '+top.distance+' m</button></form>';
- html+='<p class="foot">'+(Rankings.localOnly?'当前浏览器为每张地图保留最远的 20 局，陪练不参与排名。':local?'显示本机成绩最好的 20 局，按地图独立记录。':
- '按地图保留每位车手的最远成绩，展示前 100 名。仅提交后公开昵称、车辆和距离。陪练不参与排名。')+'</p>';
+ html+='<p class="foot">'+(Rankings.localOnly?'当前浏览器为每张地图保留最远的 20 局。':local?'显示本机成绩最好的 20 局，按地图独立记录。':
+ '按地图保留每位车手的最远成绩，展示前 100 名。仅提交后公开昵称、车辆和距离。')+'</p>';
  modal('board',Rankings.localOnly?'本机距离纪录':'距离排行榜',html,'medium');
  if(canSubmit){
    $('nick').value=P.name;
@@ -6431,7 +6974,7 @@ function boardView(){
 function openBoard(track=P.track,local=false){
  boardTrack=track;boardLocal=local||Rankings.localOnly;const id=++boardEpoch;
  boardView();if(boardLocal)return;
- loadBoard(track).then(()=>{if(page==='board'&&boardEpoch===id&&document.activeElement!==$('nick'))boardView()})
+ loadBoard(track).then(()=>{if(!shared&&page==='board'&&boardEpoch===id&&document.activeElement!==$('nick'))boardView()})
 }
 
 function pedals(){
@@ -6444,14 +6987,17 @@ function pedals(){
 }
 function clearHeld(){held.clear();pedals()}
 function syncOpponents(current){
- if(Rankings.localOnly)return;
- current.waiting=!boards[current.track];
- if(current.waiting)current.markers=current.markers.filter(m=>m.kind==='self');
- refreshAt=performance.now()+15000;
- loadBoard(current.track).then(b=>{
+ if(Rankings.localOnly||current.waiting)return;
+ current.waiting=true;
+ refreshAt=performance.now()+(shared?2500:15000);
+ const from=current.boardLoaded?current.distance:0;
+ loadBoard(current.track,from).then(b=>{
    if(current!==run||current.end)return;
-   if(b.online||current.waiting)Race.targets(current,b);
    current.waiting=false;
+   if(b?.online){
+     Race.targets(current,{...b,from});
+     if(shared&&current.passes>(current.passLog?.size||0))league.remember(current)
+   }
    if(mode==='ready')updateHUD()
  })
 }
@@ -6462,7 +7008,10 @@ function start(){
  $('homeScreen').hidden=true;$('hud').hidden=false;
  $('hud').classList.remove('impact');
  Scene.precut(P.car);
- run=Race.start(boards[P.track],notice);
+ const recent=boards[P.track];
+ const initialBoard=!shared?recent:recent?.online&&!recent.from&&Date.now()-recent.received<15000?recent:null;
+ run=Race.start(initialBoard,notice);
+ if(shared&&Rankings.enabled())RunProof.start(run);
  syncOpponents(run);
  mode='ready';carry=0;last=performance.now();tipLeft=0;tipPriority=0;
  $('tip').classList.remove('earned');$('tip').hidden=false;
@@ -6503,6 +7052,14 @@ function finished(){
   P.history=trackKeys.flatMap(k=>P.history.filter(r=>r.track===k).sort((a,b)=>b.distance-a.distance).slice(0,20))
  }
  save();
+ if(shared){
+   const current=run;
+   current.leagueStatus='saving';
+   Rankings.finish(track,key,distance,RunProof.seal(current)).then(s=>{
+     current.leagueStatus=s;
+     if(current===run)league.summary(current)
+   })
+ }
  if(run.car.crashed){
    $('hud').classList.add('impact');
    run.hitTime=elapsed;
@@ -6513,8 +7070,9 @@ function results(){
  mode='done';const {distance,best,earned,passes,end,track,key}=run;
  const fresh=distance>best;
  const advice=end!=='燃油耗尽'?Trails[track].tip:(track==='moon'?'飞过蓝色补给光柱即可加满油':'靠近红色油桶加满油，升级油箱能延长续航');
- const stats='<div class="stats"><span>地图最佳<b>'+pb(track)+' m</b></span><span>超越对手<b>'+passes+'</b></span><span>本局金币<b>+'+earned+'</b></span></div>';
- const html='<div class="result"><div class="detail">'+Trails[track].name+' · '+Garage[key].name+'</div><div class="distance"><b>'+distance+'</b> m</div>'+stats+'</div>'+
+ const overtakes=shared&&passes&&run.passLog?.size?'<button class="passedDrivers" data-do="passed" aria-label="查看本局超越的车手">超越对手 '+svg('arrow')+'</button>':'超越对手';
+ const stats='<div class="stats"><span>地图最佳<b>'+pb(track)+' m</b></span><span>'+overtakes+'<b>'+passes+'</b></span><span>本局金币<b>+'+earned+'</b></span></div>';
+ const html='<div class="result"><div class="detail">'+Trails[track].name+' · '+Garage[key].name+'</div><div class="distance"><b>'+distance+'</b> m</div>'+stats+'</div>'+(shared?'<div id="leagueResult" role="status"></div>':'')+
   '<div class="summary">'+
     (run.longest?'最长滞空 <b>'+run.longest.toFixed(1)+'s</b>　':'')+
     (run.backflips?'后空翻 <b>×'+run.backflips+'</b>　':'')+
@@ -6522,9 +7080,10 @@ function results(){
     (run.wheelie>.38?'翘头 <b>'+run.wheelie.toFixed(1)+'s</b>　':'')+
     (run.trickRecord?'特技新纪录':'')+
     '</div><p class="detail">'+challenge()+'</p><p class="detail">'+(fresh?end+'。':'')+advice+'。</p><div class="actions">'+btn('home',svg('home'),'metal compact','返回车库')+
-   btn('upgrade','升级')+btn('board',!Rankings.localOnly&&distance?'上榜':'排行')+btn('start','再来一局','gold')+'</div>';
+   btn('upgrade','升级')+btn('board',shared?'全服榜':!Rankings.localOnly&&distance?'上榜':'排行')+btn('start','再来一局','gold')+'</div>';
  const watch=run.wreck?btn('replay',svg('watch')+'撞击回放','metal replay'):'';
- modal('result',fresh?'刷新个人纪录！':end,html,'narrow',watch,false)
+ modal('result',fresh?'刷新个人纪录！':end,html,'narrow',watch,false);
+ if(shared)league.summary(run)
 }
 function watchFilm(){
  if(page!=='result'||!run?.wreck)return;
@@ -6562,6 +7121,7 @@ function updateHUD(){
    const t=car.airtime.toFixed(1)+' s';
    text('flight',run.spinDegrees>64?run.spinType+' '+run.spinDegrees+'°　'+t:'腾空 '+t)
  }
+ if(shared&&run.passes>(run.passLog?.size||0))league.remember(run);
  const passing=run.seconds<run.passUntil;
  $('nextTarget').classList.toggle('passing',passing);
  if(passing){text('nextTarget',run.passText);return}
@@ -6572,11 +7132,12 @@ function updateHUD(){
 function draw(t){
  const dt=Math.min(Math.max(0,t-last)*.001,.1);last=t;
  if(!document.hidden){
+   if((mode==='running'||mode==='ready')&&P.markers&&!Rankings.localOnly&&t>=refreshAt)syncOpponents(run);
    if(mode==='running'){
-    if(P.markers&&t>=refreshAt&&boards[run.track]?.online)syncOpponents(run);
     carry+=dt;
     while(carry>=Motor.dt&&!run.end){
       Scene.remember(run);
+      if(shared)RunProof.tick(run,gas,brake);
       Race.step(run,gas,brake);carry-=Motor.dt;
     }
     const c=run.car;
@@ -6621,14 +7182,19 @@ function handleAction(id){
   case 'cars':select(true);break;
   case 'tracks':select(false);break;
   case 'board':openBoard();break;
+  case 'identity':league?.identity();break;
+  case 'backDriver':league?.back();break;
+  case 'shareboard':league?.share();break;
+  case 'passed':league?.history(run);break;
   case 'local':openBoard(boardTrack,true);break;
   case 'shared':case 'refresh':openBoard(boardTrack);break;
   default:{
    const [prop,k]=id.split('-');
    if(prop==='car'||prop==='map'){
      if(prop==='car')P.car=k;else P.track=k;
-     status();save();hide()
+     status();save();hide();if(shared&&prop==='map')loadBoard(P.track)
    }else if(prop==='show')openBoard(k,boardLocal);
+   else if(prop==='challenge'&&trackKeys.includes(k)){P.track=k;save();start()}
    else if(prop==='buy')buy(+k)
   }
  }
@@ -6687,7 +7253,19 @@ async function init(){
  });Scene.prepare();
  for(const k of Object.keys(Scene.ui))images[k]=Scene.ui[k].toDataURL();
  installArt();$('logo').src=A.brand.src;
+ if(shared){
+   await Rankings.ready;
+   Rankings.connect(applyBoard);
+   $('homeScreen').querySelector('.board span').textContent='全服榜';
+   setInterval(()=>{
+     if(document.hidden)return;
+     if(page==='board'&&!boardLocal)loadBoard(boardTrack);
+     else if(page==='result'&&run&&run.leagueStatus!=='saving')loadBoard(run.track)
+   },2700);
+   addEventListener('online',()=>{if(page==='board'&&!boardLocal)loadBoard(boardTrack);else if(mode==='home')loadBoard(P.track)});
+ }
  sound();events();home();
+ if(shared&&trackKeys.includes(query.get('board')))openBoard(query.get('board'));
  Scene.render(0);$('loading').hidden=true;requestAnimationFrame(draw)
 }
 init().catch(e=>{
