@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#12223b">
+<meta name="author" content="@RainG999">
+<meta name="twitter:creator" content="@RainG999">
 <title>Ridge Rush · 巅峰越野</title>
 <meta name="ridge-rush-endpoint" content="https://ridge-rush-league.rain15967.chatgpt.site">
 <meta name="description" content="只用油门和刹车，挑战雪原、沙海和月球。选一辆车，超越其他车手，冲上六张地图的全服排行榜。手机和电脑都能直接玩。">
@@ -66,7 +68,8 @@ b,.number,#loading b{font:italic 800 1.25em/1 Race,Impact,sans-serif;letter-spac
 .prev{right:calc(50% + min(23vw,39vh))}
 .prev svg{transform:scaleX(-1)}
 .next{left:calc(50% + min(23vw,39vh))}
-#dock{display:grid;grid-template-columns:1fr 1fr .92fr 1.42fr;gap:min(1.55vw,2.35vh);width:min(88vw,146vh,1510px);position:absolute;left:50%;top:84.4%;translate:-50% -50%;height:clamp(64px,min(8.1vw,13.8vh),140px);font-size:clamp(16px,min(2.05vw,3.35vh),34px)}
+#homeScreen{--safe-bottom:env(safe-area-inset-bottom,0px)}
+#dock{display:grid;grid-template-columns:1fr 1fr .92fr 1.42fr;gap:min(1.55vw,2.35vh);width:min(88vw,146vh,1510px);position:absolute;left:50%;top:calc(84.4% - .6 * var(--safe-bottom));translate:-50% -50%;height:calc(clamp(64px,min(8.1vw,13.8vh),140px) - .7 * var(--safe-bottom));font-size:clamp(16px,min(2.05vw,3.35vh),34px)}
 #dock button{border-radius:.58em;transform:skew(-5deg);gap:3%;white-space:nowrap}
 #dock button>*{transform:skew(5deg)}
 .select span{display:flex;align-items:flex-start;flex-direction:column;text-align:left;line-height:1.24;letter-spacing:.06em;-webkit-text-stroke:.026em}
@@ -81,6 +84,13 @@ b,.number,#loading b{font:italic 800 1.25em/1 Race,Impact,sans-serif;letter-spac
 #dock .start{margin:-.23em 0;overflow:hidden;border-radius:.49em;gap:.21em;font-size:1.41em;font-weight:1000;letter-spacing:.03em;-webkit-text-stroke:.023em}
 #dock .start:before{content:"";position:absolute;inset:5% 0;background:conic-gradient(#7e250432 0 25%, transparent 0 50%,#7e250432 0 75%, transparent 0) 0 0/.92em .92em;mask-image:linear-gradient(90deg,#000,transparent 34%,transparent 75%,#000)}
 .start svg{width:.85em;filter:drop-shadow(0 3px 0 #9d3204)}
+#author{position:absolute;left:50%;translate:-50% 0;bottom:var(--safe-bottom);display:flex;align-items:center;justify-content:center;gap:.45em;height:clamp(24px,7vh,62px);padding:0 .8em;color:#f0e6df;font-size:clamp(12px,min(1.3vw,2.05vh),20px);text-decoration:none;white-space:nowrap;text-shadow:0 1px 3px #140a12;border-radius:.5em;touch-action:manipulation}
+#author svg{width:1em;height:1em;color:white}
+#author span{color:#ffdb72;font-family:Arial,sans-serif}
+#author:before,#author:after{content:"";position:absolute;right:100%;width:2.8em;height:1px;background:linear-gradient(90deg,transparent,#ffdc889e);pointer-events:none}
+#author:after{right:auto;left:100%;transform:scaleX(-1)}
+#author:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+#author:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:.2em}
 #loading{display:grid;place-content:center;gap:20px;justify-items:center;background:radial-gradient(ellipse at top,#254e79,#0d1a30 70%)}
 #loading b{font-size:clamp(46px,8vw,108px);text-shadow:0 4px 0 #050f20;line-height:.92}
 #loading div{width:100%;height:10px;background:repeating-linear-gradient(-55deg,#ff960c 0 18px,#ffcf3c 18px 36px);border-radius:3px;animation:run .55s linear infinite}
@@ -207,7 +217,9 @@ form button{flex:0 0 auto;height:44px;font-size:16px}
 @media(max-height:530px) and (min-aspect-ratio:89/100){
  :root{--top:12px;--ui:clamp(33px,9vh,44px)}
  .nav{top:47%}
- #dock{height:16vh;width:min(93vw,166vh);font-size:clamp(14px,min(2.45vw,4.25vh),20px);gap:1.75vw}
+ #dock{height:calc(15vh - .5 * var(--safe-bottom));top:calc(83.5% - .5 * var(--safe-bottom));width:min(93vw,166vh);font-size:clamp(14px,min(2.45vw,4.25vh),20px);gap:1.75vw}
+ #chassisTag{margin-top:calc(-.17 * var(--safe-bottom))}
+ #author{height:calc(7.5vh - .25 * var(--safe-bottom))}
  .pedal{height:19vh;width:17vw;padding-bottom:.32em}
  #speedometer{bottom:3.7vh}
  #nextTarget{bottom:16.7vh;font-size:13px}
@@ -258,7 +270,8 @@ form button{flex:0 0 auto;height:44px;font-size:16px}
  .nav use{stroke:#122344;paint-order:stroke fill}
  .prev{left:0;right:auto}
  .next{right:0;left:auto}
- #dock{top:63%;translate:-50% 0;height:31%;width:88vw;grid-template-columns:repeat(3,1fr);gap:2.7vh 3.1vw;grid-template-rows:1.5fr 1fr;font-size:min(4.7vw,2.55vh)}
+ #author{height:clamp(26px,5vh,58px);font-size:clamp(12px,3.6vw,18px)}
+ #dock{top:63%;translate:-50% 0;height:calc(31% - var(--safe-bottom));width:88vw;grid-template-columns:repeat(3,1fr);gap:2.7vh 3.1vw;grid-template-rows:1.5fr 1fr;font-size:min(4.7vw,2.55vh)}
  #dock button{flex-direction:column;gap:0;transform:none;border-radius:.65em;padding-bottom:.32em}
  #dock button>*{transform:none}
  #dock .start{grid-column:1/-1;flex-direction:row;margin:0;font-size:min(7vw,3.68vh);padding-bottom:.18em}
@@ -324,7 +337,7 @@ form button{flex:0 0 auto;height:44px;font-size:16px}
 @media(max-aspect-ratio:89/100) and (min-aspect-ratio:62/100){
  #logo{top:9.4%;height:16%}
  .nav{top:41%}
- #dock{height:31%;grid-template-rows:1.5fr 1fr}
+ #dock{grid-template-rows:1.5fr 1fr}
 }
 @media(max-height:450px){
  #nextTarget{font-size:12px;padding:.24em .62em;bottom:17.7%}
@@ -609,6 +622,10 @@ header .replay svg{width:21px;height:21px;color:var(--amber)}
   <button data-do="upgrade" class="select metal"><img data-art="tool" alt=""><span>升级<small id="level"></small></span><i id="canBuy"></i></button>
   <button data-do="start" class="gold start"><span>开始挑战</span><svg><use href="#arrow"/></svg></button>
  </nav>
+ <a id="author" href="https://x.com/RainG999" target="_blank" rel="noopener noreferrer" aria-label="作者 @RainG999，在新标签页打开 X 主页">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M2 2h6.3l5.1 6.8L19.3 2H22l-7.3 8.4L23 22h-6.3l-5.6-7.7L4.4 22H1.7l8.1-9.3Zm3.2 1.7 12.4 16.6h2.1L7.4 3.7Z"/></svg>
+  作者 <span>@RainG999</span>
+ </a>
 </main>
 <main id="hud" hidden>
  <div class="topLeft">
@@ -7616,7 +7633,7 @@ function events(){
    if(page)return;
    if(mode==='home'&&!e.repeat){
      if(k==='ArrowLeft'||k==='ArrowRight')handleAction(k==='ArrowLeft'?'prev':'next');
-     else if(k==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();handleAction('start')}
+     else if(k==='Enter'&&!e.target.closest('button,a')){e.preventDefault();handleAction('start')}
      return
    }
    if(!controls[k]||!['ready','running'].includes(mode))return;
