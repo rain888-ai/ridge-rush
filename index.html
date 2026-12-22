@@ -469,7 +469,7 @@ form button{flex:0 0 auto;height:44px;font-size:16px}
  #chassisTag{top:69.9%;font-size:10px;padding:.11em .67em}
 }
 
-@media(max-height:430px) and (min-aspect-ratio:89/100){
+@media(max-height:490px) and (min-aspect-ratio:89/100){
  #panel:has(.result){padding:12px 17px 15px}
  #panel:has(.result) header{margin-bottom:7px}
  .result:has(.stats){display:grid;grid-template-columns:36% 1fr;align-items:center;padding:7px 4px;gap:1px 0}
@@ -538,8 +538,39 @@ header .replay svg{width:21px;height:21px;color:var(--amber)}
 .driverSettings .withdrawArea{display:flex;gap:12px;align-items:center;margin:18px 0 2px;color:#fdb8aa;border-top:1px solid #7696b759;padding-top:11px}
 .withdrawArea button{padding-block:6px;font-size:14px;white-space:nowrap}
 #withdrawHint{font-size:12px}
-#leagueResult{background:#081a32a6;border-radius:10px;color:#cde7ff;text-align:center;padding:9px 5px;font-size:15px;margin-top:10px}
-#leagueResult.ranked{color:#ffe47d;background:linear-gradient(90deg,#0b213c44,#996a201c,#0b213c44);border-block:1px solid #ffd05c45}
+/* Keep the name field mounted while the board polls in the background. */
+.finishLeague{display:flex;align-items:center;gap:14px;margin:0 0 13px;padding:12px 16px;border:1px solid #ccae646b;border-radius:14px;background:radial-gradient(ellipse 33% 150% at 0 50%,#efac3026,transparent),linear-gradient(110deg,#132f50,#091c36);box-shadow:inset 0 1px #fff1}
+.finishLeague>img{width:54px;filter:drop-shadow(0 3px 1px #04112480)}
+#resultForm{flex:1;min-width:0;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;margin:0;gap:9px 13px}
+#resultForm button{height:42px;padding:0 19px 3px}
+#resultNick{height:43px;width:100%;font-weight:600;outline:none}
+#resultNick::placeholder{color:#9db9d5;font-weight:500}
+#resultNick:focus{border-color:#76dffe;box-shadow:0 0 0 2px #36cfff24}
+#resultNick[aria-invalid=true]{border-color:#ff9587}
+#resultHelp{grid-column:1/-1;font-size:13px;line-height:1.3;color:var(--pale);font-weight:500}
+#resultNick[aria-invalid=true]~#resultHelp{color:#ffb3a4}
+#leagueResult{flex:1;min-width:0;color:#cde7ff;font-size:15px}
+#leagueResult.ranked{display:grid;align-items:end;gap:4px 8px;grid-template-columns:minmax(0,1fr) auto;color:white}
+#leagueResult strong{display:block;font-size:18px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#leagueResult span:nth-child(2){text-align:right;color:#ffe47d;white-space:nowrap}
+#leagueResult b{font-size:32px;text-shadow:0 2px #a24a17}
+#leagueResult small{display:block;font-size:13px;line-height:1.4;font-weight:500;margin-top:2px;color:var(--pale)}
+#leagueResult>small{grid-column:1/-1}
+@media(max-width:540px){
+ .finishLeague{gap:8px;padding:11px 10px 10px 8px}
+ .finishLeague>img{width:39px}
+ #resultForm{gap:8px 9px}
+ #resultForm button{height:40px;padding-inline:11px}
+ #resultNick{height:41px;padding-inline:8px}
+ #resultHelp,#leagueResult small{font-size:12px}
+ #leagueResult strong{font-size:16px}
+ #leagueResult{font-size:14px}
+ #leagueResult b{font-size:27px}
+}
+@media(max-width:350px){
+ .finishLeague{padding-inline:10px}
+ .finishLeague>img{display:none}
+}
 #nextTarget.passing{background:linear-gradient(110deg,#073043fa,#0e564df5);font-weight:800;color:#c6ffe5;box-shadow:0 3px #031a2d86,0 0 12px #1bdba64a}
 @media (max-width:600px){
  .standings .row{grid-template-columns:26px minmax(0,1fr) 60px 70px;font-size:13px;column-gap:5px;min-height:39px}
@@ -571,7 +602,38 @@ header .replay svg{width:21px;height:21px;color:var(--amber)}
  #panel.standings .foot{margin:0;font-size:11px}
  #panel.standings .actions{margin-top:8px}
  #panel.standings .actions button{height:35px;font-size:14px}
- #leagueResult{font-size:13px;margin:6px 0 2px;padding:4px}
+ .finishLeague{gap:10px;padding:6px 11px;margin-bottom:6px}
+ .finishLeague>img{width:36px}
+ #resultForm{gap:5px 10px}
+ #resultForm button{font-size:14px;padding-inline:13px;height:34px}
+ #resultNick{height:35px}
+ #leagueResult{font-size:13px}
+ #leagueResult b{font-size:23px}
+ #leagueResult strong{font-size:15px}
+ #resultHelp,#leagueResult small{font-size:11px}
+}
+@media(min-height:491px) and (max-height:700px){
+ #panel:has(.finishLeague){padding-block:14px 17px}
+ #panel:has(.finishLeague) header{margin-bottom:12px}
+ #panel:has(.finishLeague) .result{padding-block:9px;margin-bottom:9px}
+ #panel:has(.finishLeague) .distance b{font-size:clamp(48px,9.6svh,66px)}
+ #panel:has(.finishLeague) .stats{padding-top:7px;margin-top:7px}
+ .finishLeague{margin-bottom:9px;padding-block:9px}
+ .finishLeague~.summary:not(:empty){font-size:13px;padding-bottom:6px}
+ #panel .finishLeague~p{font-size:13px;margin-bottom:6px}
+ .finishLeague~.actions{margin-top:13px}
+ .finishLeague~.actions button{height:42px}
+}
+@media(max-height:350px) and (min-aspect-ratio:89/100){
+ #panel:has(.finishLeague){padding-block:8px 11px;max-height:96svh}
+ #panel:has(.finishLeague) header{margin-bottom:5px}
+ #panel:has(.finishLeague) .result{padding-block:4px;margin-bottom:5px}
+ #panel:has(.finishLeague) .distance b{font-size:35px}
+ .finishLeague{padding-block:4px 6px;margin-bottom:4px}
+ #resultForm{grid-template-columns:9em minmax(0,1fr) auto}
+ #resultHelp{grid-column:1;grid-row:1;text-wrap:balance;text-align:center}
+ .finishLeague~.actions{margin-top:7px}
+ .finishLeague~.actions button{height:36px}
 }
 
 .passedDrivers{color:#89efed;gap:5px;line-height:inherit}
@@ -5933,11 +5995,14 @@ function createLeague(endpoint, tracks, cars, validName, valid) {
   const volatile=new Map(),listeners=new Set(),cache=new Map();
   const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
   const store=(k,v)=>{
-    if(v==null)volatile.delete(k);else volatile.set(k,v);
-    try{if(v==null)localStorage.removeItem(prefix+k);else localStorage.setItem(prefix+k,JSON.stringify(v))}catch{}
+    try{
+      if(v==null)localStorage.removeItem(prefix+k);else localStorage.setItem(prefix+k,JSON.stringify(v));
+      volatile.delete(k);
+    }catch{volatile.set(k,v)}
   };
   const read=k=>{
-    try{return JSON.parse(localStorage.getItem(prefix+k))??volatile.get(k)}catch{return volatile.get(k)}
+    if(volatile.has(k))return volatile.get(k);
+    try{return JSON.parse(localStorage.getItem(prefix+k))}catch{return null}
   };
   const queueKey=t=>'pending:'+t;
   const pending=t=>read(queueKey(t));
@@ -5957,7 +6022,8 @@ function createLeague(endpoint, tracks, cars, validName, valid) {
     }catch{key=null}
   };
   const ready=init();
-  const name=()=>validName(read('name'))?read('name'):'车手·'+id.slice(0,5).toUpperCase();
+  const hasName=()=>validName(read('name'));
+  const name=()=>hasName()?read('name'):'车手·'+id.slice(0,5).toUpperCase();
   const enabled=()=>!paused && !!key && read('enabled')!==false;
   const self=row=>row?.id===id;
   function validBoard(b,track) {
@@ -6018,16 +6084,33 @@ function createLeague(endpoint, tracks, cars, validName, valid) {
     tail=work.catch(()=>{});
     return work;
   }
+  async function saveName(track,newName){
+    const result=await request(track,0,{action:'name',name:newName});
+    if(result.online){
+      store('name',newName);store('renamePending',null);
+      cache.clear();cache.set(track,result);emit(track,result,'name');
+    }
+    return result;
+  }
   async function flushOne(track){
     const item=pending(track);
-    if(!enabled()||!item||item.owner!==id)return null;
-    const result=await request(track,0,{action:'score',name:name(),car:item.car,distance:item.distance,proof:item.proof});
+    if(!enabled()||!hasName()||!item||item.owner!==id)return null;
+    // Earlier builds posted generated names. Rename all existing records even
+    // when this attempt fell short of the driver's old personal best.
+    let result;
+    if(read('renamePending')){
+      result=await saveName(track,name());
+      if(!enabled()||pending(track)?.stamp!==item.stamp)return null;
+    }
+    if(!result||(result.online&&(result.personal?.distance||0)<item.distance)){
+      result=await request(track,0,{action:'score',name:name(),car:item.car,distance:item.distance,proof:item.proof});
+    }
     if((result.online||result.reason==='rejected')&&pending(track)?.stamp===item.stamp)store(queueKey(track),null);
     emit(track,result,result.online?'score':result.reason);
     return result;
   }
   function flush(){
-    if(flushing||!enabled())return flushing;
+    if(flushing||!enabled()||!hasName())return flushing;
     flushing=serialize(async()=>{
       await ready;
       for(const t of tracks){
@@ -6037,12 +6120,20 @@ function createLeague(endpoint, tracks, cars, validName, valid) {
     }).finally(()=>{flushing=null});
     return flushing;
   }
-  function finish(track,car,distance,proof){
+  function finish(track,car,distance,proof,newName){
     return serialize(async()=>{
       await ready;
       if(!enabled()||!distance)return 'local';
+      if(newName!==undefined){
+        if(!proof||!validName(newName))return 'unnamed';
+        if(!hasName()||newName!==name()){
+          store('renamePending',true);
+          store('name',newName);
+        }
+      }
+      if(!hasName())return 'unnamed';
       const best=cache.get(track)?.personal?.distance||0;
-      if(best>=distance && !pending(track))return 'kept';
+      if(best>=distance&&!pending(track)&&!read('renamePending'))return 'kept';
       const old=pending(track);
       if(!proof && !old)return 'limit';
       if(proof&&(!old||old.distance<distance||old.owner!==id)){
@@ -6057,9 +6148,7 @@ function createLeague(endpoint, tracks, cars, validName, valid) {
     return serialize(async()=>{
       await ready;
       if(!validName(newName)||!key)return false;
-      const result=await request(track,0,{action:'name',name:newName});
-      if(!result.online)return false;
-      store('name',newName);cache.clear();cache.set(track,result);emit(track,result,'name');return true;
+      return (await saveName(track,newName)).online;
     });
   }
   function setEnabled(value){
@@ -6082,14 +6171,15 @@ function createLeague(endpoint, tracks, cars, validName, valid) {
     running=true;
     addEventListener('online',flush);
     addEventListener('storage',e=>{
-      if(e.key===prefix+'key'&&read('key')!==key)paused=true;
-      if(e.key?.startsWith(prefix)&&e.newValue===null)volatile.delete(e.key.slice(prefix.length));
+      if(e.key?.startsWith(prefix))volatile.delete(e.key.slice(prefix.length));
+      if((!e.key||e.key===prefix+'key')&&read('key')!==key)paused=true;
     });
     setInterval(()=>{if(!document.hidden&&navigator.onLine&&tracks.some(pending))flush()},16000);
     ready.then(flush);
   }
   return Object.freeze({global:true,localOnly:false,ready,load:request,finish,flush,connect,
-    name,enabled,setEnabled,withdraw,rename,validName,pending:t=>!!pending(t),available:()=>!!id,
+    name,hasName,enabled,setEnabled,withdraw,rename,validName,pending:t=>hasName()&&!!pending(t),available:()=>!!id,
+    persistent:()=>!volatile.has('key')&&!volatile.has('name'),
     url:t=>new URL('/?track='+t,endpoint).href});
 }
 
@@ -6166,15 +6256,15 @@ function createLeague(endpoint, tracks, cars, validName, valid) {
 </script>
 <script>
 // Live rows update in place so refreshes never steal focus or reset a scroll position.
-function createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,localRows,openBoard,close,getPage,getTrack,installArt}){
+function createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,localRows,openBoard,close,getPage,getTrack,getRun,installArt}){
   const L=Rankings;
   let originBoard=false,lastRows='';
   function badge(){
     const el=$('onlineDriver');
     const b=boards[P.track],on=L.enabled();
-    const status=on?'自动上榜':'仅本机';
-    const label=L.available()?L.name():'本机车手';
-    el.innerHTML='<i></i><span>'+escapeHTML(label)+'</span><strong>'+(on&&b?.rank?'#'+b.rank:status)+'</strong>';
+    const status=!on?'仅本机':L.hasName()?'自动上榜':'结算上榜';
+    const label=!L.available()?'本机车手':L.hasName()?L.name():'设置昵称';
+    el.innerHTML='<i></i><span>'+escapeHTML(label)+'</span><strong>'+(on&&b?.online&&b.rank?'#'+b.rank:status)+'</strong>';
     el.classList.toggle('muted',!on||b?.online===false);
     el.hidden=false;
     el.setAttribute('aria-label',label+'，'+status+'。修改昵称和上榜设置');
@@ -6195,7 +6285,7 @@ function createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,
       const mine=b?.personal;
       $('myPlace').textContent=!L.enabled()?'自动上榜已关':L.pending(track)?'等待同步':
         mine?'第 '+mine.rank+' 名 · '+mine.distance+' m':'暂未上榜';
-      $('myDriver').textContent=L.name();
+      $('myDriver').textContent=L.hasName()?L.name():'设置昵称';
       if(!$('boardFoot').dataset.link)$('boardFoot').textContent=b?.online===false?'暂时无法同步。你可以继续跑，联网后会自动重试。':
         '每人每图只保留最远成绩，展示前 100 名。同距离先到者在前。';
     }
@@ -6229,20 +6319,20 @@ function createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,
     originBoard=getPage()==='board';
     const track=originBoard?getTrack():P.track;
     const html='<div class="driverSettings"><label for="nick">公开昵称</label>'+
-      '<form id="driverForm"><input id="nick" required maxlength="16" autocomplete="off" spellcheck="false" aria-label="公开昵称">'+
+      '<form id="driverForm"><input id="nick" required maxlength="16" autocomplete="off" spellcheck="false" placeholder="输入公开昵称" aria-label="公开昵称">'+
       '<button type="submit" class="gold">保存昵称</button></form>'+
       '<p class="foot">可用 1 至 16 个汉字、字母或数字。改名会同时更新六张地图。</p>'+
       '<label class="setMarkers">完赛后自动上榜<input type="checkbox" id="autoRank" '+(L.enabled()?'checked':'')+'></label>'+
-      '<p class="foot">开启后公开昵称、地图、车辆和最远距离。服务器用本局操作和升级等级验证成绩，不保存操作录像。关掉后保留已上榜的纪录。</p>'+
+      '<p class="foot">设置昵称后才会自动上榜，公开昵称、地图、车辆和最远距离。服务器用本局操作和升级等级验证成绩，不保存操作录像。关掉后保留已上榜的纪录。</p>'+
       '<p class="foot">车手身份仅保存在此浏览器，清除网站数据会失去对旧纪录的管理权限。</p>'+
       '<div class="withdrawArea"><button type="button" id="withdraw">从所有地图撤榜</button><span id="withdrawHint"></span></div>'+
       '<div class="actions">'+btn('backDriver','完成','metal')+'</div></div>';
     modal('identity','我的车手',html,'narrow');
-    $('nick').value=L.name();
+    $('nick').value=L.hasName()?L.name():'';
     const form=$('driverForm'),auto=$('autoRank'),remove=$('withdraw'),hint=$('withdrawHint');
     let active=false,armed=false;
     function lock(v){active=v;auto.disabled=remove.disabled=form.querySelector('button').disabled=v}
-    auto.onchange=()=>{L.setEnabled(auto.checked);badge();toast(auto.checked?'下一局开始自动上榜':'已停止自动上榜')};
+    auto.onchange=()=>{L.setEnabled(auto.checked);badge();toast(!auto.checked?'已停止自动上榜':L.hasName()?'下一局开始自动上榜':'设置昵称后自动上榜')};
     $('nick').oninput=()=>{armed=false;remove.textContent='从所有地图撤榜';hint.textContent=''};
     form.onsubmit=async e=>{
       e.preventDefault();if(active)return;
@@ -6289,23 +6379,82 @@ function createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,
       '<div class="actions">'+btn('close','返回结算')+btn('board','查看全服榜','gold')+'</div>';
     modal('passed','超越了 '+current.passes+' 位车手',html,'narrow')
   }
+  // Only a submitted run may leave the browser. Keep an unnamed run and its
+  // draft here while the driver views the crash replay, upgrades or standings.
+  function finish(current){
+    if(!L.enabled()||!current.distance){current.leagueStatus='local';return}
+    current.leagueProof=RunProof.seal(current);
+    if(!current.leagueProof){current.leagueStatus='limit';return}
+    if(!L.hasName()){current.leagueStatus='unnamed';return}
+    publish(current)
+  }
+  async function publish(current,nick){
+    current.leagueStatus='saving';
+    summary(current);
+    current.leagueStatus=await L.finish(current.track,current.key,current.distance,current.leagueProof,nick);
+    if(current.leagueStatus!=='unnamed')current.leagueProof=null;
+    summary(current)
+  }
+  function resultPanel(current){
+    const form=current.leagueStatus==='unnamed'?
+      '<form id="resultForm" novalidate>'+
+        '<input id="resultNick" aria-label="上榜昵称" aria-describedby="resultHelp" placeholder="输入公开昵称" required maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="send">'+
+        '<button type="submit" class="gold">立即上榜</button>'+
+        '<span id="resultHelp" role="status">昵称只填一次，之后自动上榜</span>'+
+      '</form>':'';
+    return '<div class="finishLeague">'+art('trophy')+form+
+      '<div id="leagueResult" role="status" aria-atomic="true"></div></div>';
+  }
+  function mountResult(current){
+    const form=$('resultForm');
+    if(form){
+      const input=$('resultNick'),help=$('resultHelp'),hint=help.textContent;
+      input.value=L.hasName()?L.name():current.nickDraft||'';
+      input.oninput=()=>{
+        current.nickDraft=input.value;
+        input.removeAttribute('aria-invalid');help.textContent=hint;
+      };
+      form.onsubmit=e=>{
+        e.preventDefault();
+        if(current!==getRun()||current.leagueStatus!=='unnamed'||!L.enabled())return;
+        const nick=input.value.trim().normalize('NFC');
+        if(!L.validName(nick)){
+          input.setAttribute('aria-invalid','true');
+          help.textContent='请输入 1 至 16 个汉字、字母或数字';
+          input.focus();return
+        }
+        input.blur();
+        publish(current,nick)
+      };
+    }
+    summary(current)
+  }
   function summary(current){
-    if(getPage()!=='result'||!$('leagueResult')||!current)return;
-    const b=boards[current.track],el=$('leagueResult');
-    const status=current.leagueStatus,rank=b?.rank;
-    let msg=rank?'全服第 '+rank+' 名　·　'+b.total+' 位车手':'本图暂未上榜';
+    if(getPage()!=='result'||current!==getRun()||!$('leagueResult'))return;
+    const b=boards[current.track],el=$('leagueResult'),form=$('resultForm');
+    const status=current.leagueStatus,ask=form&&status==='unnamed'&&L.enabled();
+    if(form)form.hidden=!ask;
+    el.hidden=!!ask;
+    if(ask)return;
+    let msg='';
     if(!L.enabled())msg='仅保存在本机';
-    else if(!current.distance)msg=rank?msg:'跑出 1 米即可上榜';
+    else if(!current.distance)msg='跑出 1 米即可上榜';
+    else if(status==='local')msg='本局仅保存在本机';
     else if(status==='limit')msg='本局超过校验上限，已保存在本机';
     else if(status==='rejected')msg='本局校验未通过，已保存在本机';
     else if(status==='saving')msg='正在校验本局成绩…';
-    else if(L.pending(current.track))msg='成绩已保存，联网后自动同步';
+    else if(L.pending(current.track))msg='成绩已保存，联网后自动上榜';
     else if(!b?.online)msg='暂时离线，已保存本机成绩';
-    else if(status==='synced'&&rank===1)msg='全服第一名　·　'+Trails[current.track].name;
-    el.textContent=msg;
-    el.classList.toggle('ranked',!!rank&&!!b?.online);
+    else if(!b.personal?.rank)msg='本图暂未上榜';
+    el.classList.toggle('ranked',!msg);
+    if(msg){if(el.textContent!==msg)el.textContent=msg;return}
+    const {name,distance,rank}=b.personal;
+    const html='<span><strong>'+escapeHTML(name)+'</strong><small>'+Trails[current.track].name+' · 最佳 '+distance+' m</small></span>'+
+      '<span>全服第 <b>'+rank+'</b> 名<small>共 '+b.total+' 位车手</small></span>'+
+      (L.persistent()?'':'<small>浏览器限制存储，昵称仅在本次打开时有效</small>');
+    if(el.innerHTML!==html)el.innerHTML=html;
   }
-  return {view,update,identity,badge,summary,share,back,remember,history};
+  return {view,update,identity,badge,finish,resultPanel,mountResult,summary,share,back,remember,history};
 }
 
 </script>
@@ -7175,7 +7324,7 @@ const text=(id,txt)=>{if($(id).textContent!==String(txt))$(id).textContent=txt};
 const escapeHTML=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const shared=!!Rankings.global;
 const league=shared?createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,localRows,openBoard,close,
- getPage:()=>page,getTrack:()=>boardTrack,installArt}):null;
+ getPage:()=>page,getTrack:()=>boardTrack,getRun:()=>run,installArt}):null;
 const pulls={},generations={};
 function applyBoard(track,board,reason){
  if(reason){
@@ -7231,7 +7380,7 @@ function modal(key,title,html,width='',aside='',close=true){
  $('panel').innerHTML='<header><h1 id="panelTitle">'+title+'</h1>'+aside+(close?btn('close',svg('x'),'metal','关闭'):'')+'</header>'+html;
  installArt();$('shade').hidden=false;
  $('panel').scrollTop=0;
- $('panel').querySelector('button')?.focus({preventScroll:true})
+ $('panel').querySelector(key==='result'?'header button,.actions [data-do="start"]':'button')?.focus({preventScroll:true})
 }
 function hide(){
  page='';$('shade').hidden=true;$('panel').replaceChildren();
@@ -7309,7 +7458,7 @@ function help(){
  '<strong>升级</strong><span>金币可升级车辆。每张地图完成首次挑战另奖 100 金币。</span>'+
  '<strong>键盘</strong><span>→ 或 D 加速，← 或 A 刹车。Esc 暂停，R 重新开始。</span></div>'+
  '<label class="setMarkers">显示个人纪录与超越提示<input type="checkbox" id="markers" '+(P.markers?'checked':'')+'></label>'+
- '<p class="foot">'+(shared?'每张地图独立排名。超过其他车手的最远距离时会提示对方昵称。可在车库点击昵称设置自动上榜。':Rankings.localOnly?'成绩仅保存在当前浏览器。':'超越提示按此服务器的真实成绩计算。')+'</p><div class="actions">'+btn('close','知道了','gold')+'</div>','narrow');
+ '<p class="foot">'+(shared?'每张地图独立排名。超过其他车手的最远距离时会提示对方昵称。结算时输入一次昵称，之后自动上榜。可在车库点击昵称修改设置。':Rankings.localOnly?'成绩仅保存在当前浏览器。':'超越提示按此服务器的真实成绩计算。')+'</p><div class="actions">'+btn('close','知道了','gold')+'</div>','narrow');
  $('markers').onchange=()=>{P.markers=$('markers').checked;save()}
 }
 function localRows(track){
@@ -7452,14 +7601,7 @@ function finished(){
   P.history=trackKeys.flatMap(k=>P.history.filter(r=>r.track===k).sort((a,b)=>b.distance-a.distance).slice(0,20))
  }
  save();
- if(shared){
-   const current=run;
-   current.leagueStatus='saving';
-   Rankings.finish(track,key,distance,RunProof.seal(current)).then(s=>{
-     current.leagueStatus=s;
-     if(current===run)league.summary(current)
-   })
- }
+ if(shared)league.finish(run);
  if(run.car.crashed){
    $('hud').classList.add('impact');
    run.hitTime=elapsed;
@@ -7472,7 +7614,7 @@ function results(){
  const advice=end!=='燃油耗尽'?Trails[track].tip:(track==='moon'?'飞过蓝色补给光柱即可加满油':'靠近红色油桶加满油，升级油箱能延长续航');
  const overtakes=shared&&passes&&run.passLog?.size?'<button class="passedDrivers" data-do="passed" aria-label="查看本局超越的车手">超越对手 '+svg('arrow')+'</button>':'超越对手';
  const stats='<div class="stats"><span>地图最佳<b>'+pb(track)+' m</b></span><span>'+overtakes+'<b>'+passes+'</b></span><span>本局金币<b>+'+earned+'</b></span></div>';
- const html='<div class="result"><div class="detail">'+Trails[track].name+' · '+Garage[key].name+'</div><div class="distance"><b>'+distance+'</b> m</div>'+stats+'</div>'+(shared?'<div id="leagueResult" role="status"></div>':'')+
+ const html='<div class="result"><div class="detail">'+Trails[track].name+' · '+Garage[key].name+'</div><div class="distance"><b>'+distance+'</b> m</div>'+stats+'</div>'+(shared?league.resultPanel(run):'')+
   '<div class="summary">'+
     (run.longest?'最长滞空 <b>'+run.longest.toFixed(1)+'s</b>　':'')+
     (run.backflips?'后空翻 <b>×'+run.backflips+'</b>　':'')+
@@ -7483,7 +7625,7 @@ function results(){
    btn('upgrade','升级')+btn('board',shared?'全服榜':!Rankings.localOnly&&distance?'上榜':'排行')+btn('start','再来一局','gold')+'</div>';
  const watch=run.wreck?btn('replay',svg('watch')+'撞击回放','metal replay'):'';
  modal('result',fresh?'刷新个人纪录！':end,html,'narrow',watch,false);
- if(shared)league.summary(run)
+ if(shared)league.mountResult(run)
 }
 function watchFilm(){
  if(page!=='result'||!run?.wreck)return;
@@ -7626,8 +7768,9 @@ function events(){
  });
  document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
  window.addEventListener('keydown',e=>{
-   if(e.metaKey||e.ctrlKey||e.altKey)return;
+   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
    const k=e.code;
+   if(e.target.id==='resultNick'&&k==='Escape'){e.target.blur();return}
    if(k==='Escape'||(k==='KeyP'&&e.target.tagName!=='INPUT')){
      if(!e.repeat){if(review)leaveFilm();else if(page)close();else pause()}
      return
