@@ -88,6 +88,8 @@ b,.number,#loading b{font:italic 800 1.25em/1 Race,Impact,sans-serif;letter-spac
 #loading button{padding:12px 24px;font-weight:800}
 #hud{pointer-events:none}
 #hud button{pointer-events:auto}
+#hud .pedal{transition:translate 38ms ease-out,filter 40ms ease-out}
+#hud .pedal.pressed{transition:none}
 .fuel,.sub>span,#nextTarget,#speedometer,#tip{background:#0a1b32e8;border:2px solid #cbe4ffa1;box-shadow:0 3px 0 #0a162bc7;border-radius:.68em;display:flex;align-items:center;gap:.32em;text-shadow:0 2px #041128}
 .fuel{width:clamp(120px,18vw,290px);height:2.05em;padding:.32em .42em}
 .fuel img{width:2.3em;margin-left:-.9em;rotate:-8deg}
@@ -835,6 +837,7 @@ function loadArt(progress){
 // Shared by the browser recorder and sync-proof.cjs. Each symbol represents
 // three 120 Hz ticks, low bits first (1 = throttle, 2 = brake, 3 = both).
 const RunFormat = Object.freeze({
+  version:2,
   alphabet:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',
   // At most 15 minutes and 7,200 characters, allowing an 8 KiB request
   // with space for a short player name and other submission metadata.
@@ -877,7 +880,7 @@ const RunProof = (() => {
       if(inputs.length>maxLength)return null;
       i+=count;
     }
-    return {v:1,levels:levels.slice(),ticks,inputs};
+    return {v:RunFormat.version,levels:levels.slice(),ticks,inputs};
   }
 
   return Object.freeze({start,tick,seal});
@@ -1305,12 +1308,12 @@ const RunProof = (() => {
   // Top speeds are for the factory power level. Drive shares are listed rear
   // to front. Travel and mass distribution are independent of the body art.
   const chassis = {
-    lynx: {drive:[.54,.46], power:1,    speed:16,   torque:8.05, cg:.24,  inertia:1,    spring:78, damper:7.5, stroke:.165},
-    bolt: {drive:[.66,.34], power:.96,  speed:19.5, torque:8.40, cg:.20,  inertia:.94,  spring:52, damper:7.1, stroke:.235},
-    atlas:{drive:[.50,.50], power:1.25, speed:13.6, torque:10.5, cg:.25,  inertia:1.24, spring:88, damper:9.1, stroke:.210},
-    moto: {drive:[1,0],     power:.78,  speed:20.2, torque:8.75, cg:.406, inertia:.81,  spring:74, damper:7.4, stroke:.185},
-    flip: {drive:[.61,.39], power:.89,  speed:17.8, torque:8.40, cg:.22,  inertia:.75,  spring:78, damper:8.2, stroke:.194},
-    rover:{drive:[.34,.32,.34],power:1.64,speed:12, torque:9.70, cg:.18,  inertia:1.32, spring:52, damper:6.6, stroke:.271}
+    lynx: {drive:[.54,.46], power:1,    speed:20.1, torque:8.85, low:.30, cg:.24,  inertia:1,    spring:78, damper:7.5, stroke:.165},
+    bolt: {drive:[.66,.34], power:.96,  speed:23.6, torque:8.85, low:.18, cg:.20,  inertia:.94,  spring:52, damper:7.1, stroke:.235},
+    atlas:{drive:[.50,.50], power:1.25, speed:16.7, torque:11.2, low:.17, cg:.25,  inertia:1.24, spring:88, damper:9.1, stroke:.210},
+    moto: {drive:[1,0],     power:.78,  speed:24.5, torque:8.95, low:.06, cg:.406, inertia:.81,  spring:74, damper:7.4, stroke:.185},
+    flip: {drive:[.61,.39], power:.89,  speed:20.2, torque:7.10, low:.47, cg:.22,  inertia:.75,  spring:78, damper:8.2, stroke:.194},
+    rover:{drive:[.34,.32,.34],power:1.64,speed:15.3,torque:10.2,low:.12, cg:.18,  inertia:1.32, spring:52, damper:6.6, stroke:.271}
   };
 
   function create(spec, ground) {
@@ -1526,38 +1529,44 @@ const RunProof = (() => {
     const s=car.spec, b=car.body, wheels=car.wheels;
     const ux=cos(car.angle), uy=sin(car.angle);
     const pedal=clamp(+gas||0,0,1), left=clamp(+brake||0,0,1);
-    car.throttle += (pedal-car.throttle)*.195;
-    car.brake += (left-car.brake)*.275;
+    // Immediate pedal bite, with a short release to stop the previous
+    // drivetrain command from fighting a deliberate change of direction.
+    car.throttle += (pedal-car.throttle)*(left>pedal?.78:.405);
+    car.brake += (left-car.brake)*(pedal>left?.78:.48);
     const throttle=car.throttle, braking=car.brake;
     const fwd = ux*b.vx+uy*b.vy;
     const down = car.grounded;
     const G=car.gravity, moon=G<earth*.4;
     const zone=car.zone(car.x), sand=zone==='sand'||zone==='whoops';
-    const bonus=moon?(s.kind==='rover'?2.65:1.43):sand&&s.kind==='bolt'?1.3:1;
+    const bonus=moon?(s.kind==='rover'?2.65:1.58):sand&&s.kind==='bolt'?1.3:1;
     const mu=1.08*s.grip*bonus;
     const reversing = fwd < .6;
     const pad = down && zone==='boost';
     const peak = car.top+(pad?3.4:0);
     const v=Math.abs(b.vx);
-    const airDrag=(moon?.001:.005)*v+.032*Math.max(0,v-peak);
+    const airDrag=(moon?.001:.0038)*v+.032*Math.max(0,v-peak);
     b.vx -= b.vx*airDrag*dt;
     b.vy -= G*dt;
     const f = throttle*(1-braking);
     // Low gear can pull from a standstill on an incline. The taper near
     // the redline still lets the car gather extra speed down a mountain.
-    const effort = (car.tune.torque+Math.max(0,uy)*4.15) * s.power;
+    // A short first gear yields progressively to the normal torque curve.
+    // Feed it through the tyre patches so mud, ice and wheel lift still matter.
+    const low=clamp((15-Math.max(0,fwd))*.115,0,1);
+    const gearing=1+car.tune.low*low*low*(3-2*low);
+    const effort=(car.tune.torque*gearing+Math.max(0,uy)*4.65)*s.power;
     const ratio=Math.max(0,fwd)/peak, squared=ratio*ratio;
     let power = f*effort*clamp(1-.84*(squared*squared*ratio),0,1);
     // A traction strip feeds the driven wheels. Closing the throttle or
     // braking turns off the extra drive. There is no vertical boost.
     if(pad)power+=18*f*s.mass*clamp((peak-fwd)*.34,0,1);
-    let reverse = braking*(reversing?6.5*s.power*clamp((6.15+fwd)*.37,0,1):14.4*s.mass);
+    let reverse = braking*(reversing?6.5*s.power*clamp((6.15+fwd)*.37,0,1):16.0*s.mass);
     if(moon){
       // A small normal load makes it easy to pitch over a single axle.
       // Gear down in both directions. Road drag also helps decelerate.
       const weightLimit=s.mass*G*s.wheelbase*.5/(car.h+s.radius);
-      power=Math.min(power,f*weightLimit*.86);
-      reverse=Math.min(reverse,braking*weightLimit*.70);
+      power=Math.min(power,f*weightLimit*.94);
+      reverse=Math.min(reverse,braking*weightLimit*.79);
     }
     if(s.kind==='moto'&&wheels[0].grounded){
       // Roll the clutch out as the front rises and lean forward to arrest
@@ -1567,7 +1576,7 @@ const RunProof = (() => {
       power*=1-unloading;
     }
     const terrainDrag=moon?.15:zone==='ice'?.08:sand&&s.kind!=='bolt'?1.25:1;
-    const drag = down ? terrainDrag*(.76+1.24*(1-f)) * clamp(fwd*4,-1,1)*s.mass : 0;
+    const drag = down ? terrainDrag*(.56+.93*(1-f)) * clamp(fwd*4,-1,1)*s.mass : 0;
     const total = power-reverse;
     for (const w of wheels) {
       w.vy -= G*dt;
@@ -2868,12 +2877,25 @@ const RunProof = (() => {
     cache.set(theme,set);
     return set
   }
+  // A jump or a burst of speed should not continually change the mesh. Keep
+  // the finest scale seen for this route until the viewport changes.
+  const detail=new WeakMap();
   window.paintTerrain=(ctx,view)=>{
     const {w,h,px,left,base,ground}=view, right=left+w/px;
     const theme=Object.hasOwn(themes,view.theme)?view.theme:'alpine',port=theme==='stunt';
     const set=textures(theme);
     const features=view.features||view.road?.features?.(left-1,right+1)||[];
-    const sx=px/100, pitch=12.5, top=TOP*sx;
+    const sx=px/100, pitch=12.5, block=4*pitch, top=TOP*sx;
+    const flat=view.menu&&!view.road;
+    let tolerance=0;
+    if(!flat){
+      let previous=detail.get(ground);
+      if(!previous||previous.w!==w||previous.h!==h){
+        previous={w,h,px};detail.set(ground,previous)
+      }
+      previous.px=Math.max(previous.px,px);
+      tolerance=.23/previous.px
+    }
     const support=(x,wood)=>{
       const height=ground(x);
       pier(ctx,(x-left)*px,base-height*px,px,h,wood,dx=>(height-ground(x+dx))*100)
@@ -2903,32 +2925,76 @@ const RunProof = (() => {
       // Fit whole planks and arrows to the actual track length on each leg.
       const units=repeat?100*Math.max(1,Math.round(length/repeat))*repeat/length:100;
       const phase=repeat?from:0,scale=px/units;
-      const end=(Math.min(to,right+.25)-phase)*units;
-      let x=Math.max((from-phase)*units,Math.floor((left-phase)*units/pitch)*pitch);
-      let world=phase+x/units,a=base-ground(world)*px;
-      while(x<end-.00001){
-        const next=Math.min(end,(Math.floor((x+.00001)/pitch)+1)*pitch);
-        const target=phase+next/units,y=base-ground(target)*px;
+      const end=Math.min((to-phase)*units,(right-phase)*units+block);
+      let x=Math.max((from-phase)*units,Math.floor((left-phase)*units/block)*block);
+      // Normalise round-off close to a wrap, including at distant checkpoints.
+      const aligned=Math.round(x/pitch)*pitch;
+      if(Math.abs(x-aligned)<.00001)x=aligned;
+      function panel(x,start,next,finish){
+        const a=base-start*px,y=base-finish*px;
         if(Math.min(a,y)-top<h+1){
           const u=(x%L+L)%L,step=next-x,tilt=(y-a)/(step*scale);
           const width=step*scale+Math.min(1.23,(L+8-u-step)*scale);
-          ctx.save();ctx.transform(1,tilt,0,1,(world-left)*px,a);
+          ctx.save();ctx.transform(1,tilt,0,1,(phase+x/units-left)*px,a);
           if(blend){
-            const mid=(world+target)*.5;
+            const mid=phase+(x+next)*.5/units;
             ctx.globalAlpha=Math.min(1,Math.min(mid-from,to-mid)*1.5)
           }
           ctx.drawImage(image,u*S,0,width*S/scale,image.height,0,-top,width,image.height*sx/S);
           if(solid&&Math.min(a,y)+DEPTH*sx<h+3)ctx.fillRect(0,DEPTH*sx-2.3,width,h+Math.abs(Math.min(a,y))+8);
           ctx.restore()
         }
-        x=next;world=target;a=y
+      }
+      // An S-bend or short landing lip can happen to cross the chord at a
+      // knot. Only for merge candidates, check midway between knots too.
+      function followsCurve(x,a,b,n){
+        const rise=(b-a)/n;
+        for(let i=.5;i<n;i++)
+          if(Math.abs(ground(phase+(x+pitch*i)/units)-a-i*rise)>tolerance)return false;
+        return true
+      }
+      function pair(x,a,b,c){
+        if(Math.abs(b-(a+c)*.5)<=tolerance&&followsCurve(x,a,c,2))panel(x,a,x+2*pitch,c);
+        else{
+          panel(x,a,x+pitch,b);
+          panel(x+pitch,b,x+2*pitch,c)
+        }
+      }
+      // A block is anchored to the texture, never the camera. It divides the
+      // 16 m repeat exactly, so a merged panel cannot straddle a UV seam.
+      let a=ground(phase+x/units);
+      while(x<end-.00001){
+        if(flat){
+          const next=Math.min(end,(Math.floor(x/L)+1)*L);
+          panel(x,a,next,a);x=next;
+        }else if(x%block===0 && x+block<=end &&
+          (!blend || (x>=(from-phase+2/3)*units && x+block<=(to-phase-2/3)*units))){
+          // Test every original knot against the straight chord. At a crest
+          // or in a depression, split back into pairs or single strips.
+          const b=ground(phase+(x+pitch)/units),c=ground(phase+(x+2*pitch)/units);
+          const d=ground(phase+(x+3*pitch)/units),e=ground(phase+(x+block)/units);
+          const slope=(e-a)*.25;
+          if(Math.abs(c-(a+e)*.5)<=tolerance && Math.abs(b-a-slope)<=tolerance &&
+             Math.abs(d-e+slope)<=tolerance && followsCurve(x,a,e,4))
+            panel(x,a,x+block,e);
+          else{
+            pair(x,a,b,c);
+            pair(x+2*pitch,c,d,e)
+          }
+          x+=block;a=e
+        }else{
+          // Preserve the full sampling density at partial tiles and fades.
+          const next=Math.min(end,(Math.floor((x+.00001)/pitch)+1)*pitch);
+          const y=ground(phase+next/units);
+          panel(x,a,next,y);x=next;a=y
+        }
       }
     }
-    let start=left-.25;
+    let start=left-block/100;
     for(const f of features)if(f.kind==='bridge'&&set.bridge){
       span('base',start,f.from);span('bridge',f.from,f.to);start=f.to
     }
-    span('base',start,right+.25);
+    span('base',start,right+block/100);
     for(const f of features)if(f.kind!=='bridge')span(f.kind,f.from,f.to);
     effects(ctx,view,features,set,right);
     ctx.restore()
@@ -4961,10 +5027,102 @@ return {begin,step,camera,shake,paint};
 
 </script>
 <script>
+// Keep input and display cadence independent of the fixed 120 Hz solver.
+// Replays record the sampled inputs, never a browser clock or a camera pose.
+const DriveFrame=(()=>{
+ 'use strict';
+ function buffer(){
+   const edges=[];
+   let held=0,latest=0;
+   function stamp(event){
+     const now=performance.now(),t=event?.timeStamp;
+     // Some mobile browsers stamp events relative to the Unix epoch.
+     return t>0&&t<=now+1&&now-t<250?t:now
+   }
+   function change(time,gas,brake){
+     const next=gas|(brake<<1);
+     if(next!==latest){
+       edges.push({time:Math.max(time,edges.at(-1)?.time??0),mask:next});
+       latest=next
+     }
+   }
+   function sample(until){
+     let pressed=0;
+     while(edges.length&&edges[0].time<=until+.0001){
+       const {mask}=edges.shift();
+       pressed|=mask&~held;
+       held=mask
+     }
+     // Even a tap shorter than a single simulation step gets one tick.
+     return held|pressed
+   }
+   function reset(){held=latest=edges.length=0}
+   return {stamp,change,sample,reset}
+ }
+ // Reuse a small pose buffer. It is exclusively for drawing, so reading
+ // the same run at 60, 90 or 144 Hz cannot change contacts or trick scores.
+ function pose(){
+   let car=null,source;
+   return (run,alpha)=>{
+     const current=run.car,film=run.film;
+     if(!film?.frames.length||current.crashed||alpha>=1)return current;
+     const prev=film.frames[(film.at+film.frames.length-1)%film.frames.length].car;
+     if(source!==current){
+       source=current;
+       car={spec:current.spec,gravity:current.gravity,
+         wheels:current.wheels.map(w=>({radius:w.radius}))};
+     }
+     const t=Math.max(0,alpha);
+     car.x=prev.x+(current.x-prev.x)*t;car.y=prev.y+(current.y-prev.y)*t;
+     car.vx=prev.vx+(current.vx-prev.vx)*t;car.vy=prev.vy+(current.vy-prev.vy)*t;
+     // Angles and tyre rotations are unwrapped, including complete flips.
+     car.angle=prev.angle+(current.angle-prev.angle)*t;
+     for(let i=0;i<car.wheels.length;i++){
+       const a=prev.wheels[i],b=current.wheels[i],w=car.wheels[i];
+       w.x=a.x+(b.x-a.x)*t;w.y=a.y+(b.y-a.y)*t;
+       w.rotation=a.rotation+(b.rotation-a.rotation)*t;
+       w.grounded=b.grounded
+     }
+     return car
+   }
+ }
+ // Trim the single worst interval in each sample. A solitary network or GC
+ // hiccup must not make a sharp image blurry. Keep the HUD at native scale.
+ function budget(){
+   let slow=0,n=0,sum=0,worst=0,cooldown=0,clean=0;
+   function clear(){slow=n=sum=worst=0}
+   function reset(){clear();clean=0;cooldown=0}
+   function choose(dt,ratio,native,floor){
+     if(!(dt>0)||dt>.20){clear();return ratio}
+     if(cooldown>0){cooldown-=dt;return ratio}
+     n++;sum+=dt;worst=Math.max(dt,worst);
+     if(dt>.022)slow++;
+     if(sum<.40||n<6)return ratio;
+     const avg=(sum-worst)/(n-1),late=(slow-Number(worst>.022))/(n-1);
+     clear();
+     let next=ratio;
+     if((late>=.18&&avg>.019)||avg>.023){
+       // Fit the observed raster cost to a frame at roughly 60 Hz.
+       clean=0;
+       next=Math.max(floor,ratio*Math.max(.52,Math.min(.87,Math.sqrt(.0145/avg))));
+     }else if(avg<.0173&&late<.045){
+       if(++clean>=24&&ratio<native)next=Math.min(native,ratio*1.09);
+     }else clean=0;
+     if(Math.abs(ratio-next)<.028)return ratio;
+     cooldown=.46;clean=0;return next
+   }
+   return {choose,reset}
+ }
+ return {buffer,pose,budget}
+})();
+
+</script>
+<script>
 // Ridge Rush | world renderer. The simulation and renderer share the same height sampler.
 const Scene=(()=>{
 const canvas=document.getElementById('view'),g=canvas.getContext('2d',{alpha:false});
-let w,h,ratio,small,ref=0,wide=0,skyZoom=0,following;
+let w,h,ratio,nativeRatio,minRatio,small,ref=0,wide=0,skyZoom=0,following;
+const displayPose=DriveFrame.pose(),budget=DriveFrame.budget();
 const parts={}, foliage={}, ui={};
 const iconBoxes={coin:[44,46,530,536],trophy:[625,48,610,552],fuel:[36,645,543,604],tool:[624,648,603,596]};
 function tile(asset,rect,W,draw){
@@ -5018,10 +5176,21 @@ function prepare(){
  resize();
 }
 function resize(){
- w=innerWidth;h=innerHeight;small=w/h<.89;
- ratio=Math.min(2,devicePixelRatio||1,2550/w,2410/h);
+ w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);small=w/h<.89;
+ nativeRatio=Math.min(2,devicePixelRatio||1,2550/w,2410/h);
+ // Preserve a crisp foreground on handsets and a 1200px-wide field on
+ // software-rendered desktops. Only sustained missed frames reduce pixels.
+ minRatio=Math.min(nativeRatio,Math.max(Math.min(1.12,1200/Math.max(w,h)),Math.min(1.35,Math.sqrt(500000/(w*h)))));
+ budget.reset();scaleCanvas(nativeRatio)
+}
+function scaleCanvas(value){
+ ratio=value;
  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
- g.setTransform(ratio,0,0,ratio,0,0);g.lineCap=g.lineJoin='round';
+ g.setTransform(ratio,0,0,ratio,0,0);g.lineCap=g.lineJoin='round'
+}
+function pace(delta){
+ const next=budget.choose(delta,ratio,nativeRatio,minRatio);
+ if(next!==ratio)scaleCanvas(next)
 }
 function glow(c,x,y,r,color){
  const f=c.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,color);f.addColorStop(1,'rgba(255,150,30,0)');
@@ -5309,8 +5478,8 @@ function stepEffects(run,dt){
    if(p.age>p.life)particles.splice(i,1)
  }
 }
-function model(v,run){
- const {px,left,base,theme,ground,time,menu}=v,car=run?.car,key=run?.key||P.car;
+function model(v,run,car){
+ const {px,left,base,theme,ground,time,menu}=v,key=run?.key||P.car;
  const y=car?base-car.y*px:base-px*Garage[key].radius,x=car?(car.x-left)*px:w*.5;
  const z=car?.x||0;
  const near=car?clamp(1-(car.y-car.spec.radius-ground(z))*.28,.19,1):1;
@@ -5384,20 +5553,20 @@ function lunarSupply(x,y,r,t){
    g.beginPath();g.ellipse(x,y*(1-fy),r*.77,r*.14,0,0,TAU);g.stroke()
  }
 }
-function render(t,run,dt=0){
- const car=run?.car,theme=run?.track||P.track;
+function render(t,run,dt=0,alpha=1){
+ const car=run&&alpha<1?displayPose(run,alpha):run?.car,theme=run?.track||P.track;
  const game=!!car,road=run?.road,cam=car?.x||0,ground=road?.ground||(()=>0);
  if(following!==run){wide=0;skyZoom=0;ref=0;following=run}
  const stdPx=Math.min(w/(small?10.1:16.4),h/7.4);
  if(game){
-   wide+=(clamp((car.vx-5)/11,0,1)-wide)*(1-Math.exp(-dt*2.1));
+   wide+=(clamp((car.vx-7)/14,0,1)-wide)*(1-Math.exp(-dt*2.6));
    const peek=clamp(car.vy/car.gravity,0,.56),future=car.x+Math.max(0,car.vx)*peek;
    const height=car.y+peek*(car.vy-.5*car.gravity*peek)-Math.min(ground(cam),ground(future));
    const pull=clamp(height*stdPx/(h*.438)-1.065,0,1.08);
    skyZoom+=(pull-skyZoom)*(1-Math.exp(-dt*(pull>skyZoom?5:2.12)));
  }
  const magnify=P.car==='moto'?1.30:P.car==='flip'?1.06:1;
- const px=game?stdPx/(1+wide*(small?.23:.18)+skyZoom):Math.min(w/(small?6.26:11.24),h/7.05)*magnify;
+ const px=game?stdPx/(1+wide*(small?.17:.12)+skyZoom):Math.min(w/(small?6.26:11.24),h/7.05)*magnify;
  const left=game?cam-w*(small?.283:.239)/px:-w*.5/px;
  const level=ground(cam);
  const target=game?level*.36+ground(cam+2.3)*.28+car.y*.36-car.spec.radius*.31:0;
@@ -5449,7 +5618,7 @@ function render(t,run,dt=0){
    Debris.fragments(g,v,run.fx,glow,true)
  }
  if(run?.wreck)Crash.paint(g,v,run.wreck,texture,wheelSprite,ratio);
- else model(v,run);
+ else model(v,run,car);
  if(run?.fx)Debris.fragments(g,v,run.fx,glow,false);
  if(theme==='volcano'){
    for(let j=0;j<61;j++){
@@ -5524,7 +5693,7 @@ function showFilm(r,dt){
  following=r;ref=f.ref;wide=f.wide;skyZoom=f.skyZoom;
  render(time,r,0)
 }
-return {render,prepare,resize,thumb,ui,emit,stepEffects,precut,crash,remember,rewind,showFilm};
+return {render,prepare,resize,pace,thumb,ui,emit,stepEffects,precut,crash,remember,rewind,showFilm};
 })();
 
 </script>
@@ -6093,9 +6262,9 @@ function createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,
        airborne ? .39*v+.57*g : .95*v-.13*gear+.22*load+.14*sk;
     const set = (p, target, delay=.06) => p.setTargetAtTime(target, now, delay);
     const gain=electric ? .19+.5*v+.35*load : .48+.44*load+.13*v;
-    set(motor.rate, 1+spec.rev*unit(rev), g ? spec.lag : spec.lag*1.65);
+    set(motor.rate, 1+spec.rev*unit(rev), g ? spec.lag*.54 : spec.lag*1.12);
     set(motor.freq, (moon ? .71 : 1)*(spec.hz*4.7+98+v*330+load*560));
-    set(motor.volume,spec.gain*gain);
+    set(motor.volume,spec.gain*gain,g?.026:.05);
     set(road.rate,(type==='snow' ? .73 : 1)*(.45+.84*v+.18*sk));
     set(road.freq,freq*(1+v*.52+sk*.4));
     set(road.q,q);
@@ -6772,7 +6941,7 @@ let run=null,mode='boot',page='',focusBefore,boardTrack,boardLocal=false,boardEp
 let last=0,carry=0,elapsed=0,finishDelay=0,tipLeft=0,tipPriority=0,toastTimer=0;
 let refreshAt=0,review=null;
 let gas=0,brake=0;
-const held=new Map();
+const held=new Map(),input=DriveFrame.buffer();
 const level=k=>1+P.upgrades[k].reduce((a,b)=>a+b,0);
 const text=(id,txt)=>{if($(id).textContent!==String(txt))$(id).textContent=txt};
 const escapeHTML=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -6977,15 +7146,17 @@ function openBoard(track=P.track,local=false){
  loadBoard(track).then(()=>{if(!shared&&page==='board'&&boardEpoch===id&&document.activeElement!==$('nick'))boardView()})
 }
 
-function pedals(){
+function pedals(event){
+ const at=input.stamp(event);
  const commands=Array.from(held.values());gas=Number(commands.includes('gas'));brake=Number(commands.includes('brake'));
  all('[data-pedal]').forEach(el=>el.classList.toggle('pressed',commands.includes(el.dataset.pedal)));
  if(mode==='ready'&&(gas||brake)){
-    mode='running';$('tip').hidden=true;tipLeft=0;last=performance.now();
+    mode='running';$('tip').hidden=true;tipLeft=0;last=at;
     notice(Trails[run.track].tip)
  }
+ if(mode==='running')input.change(at,gas,brake)
 }
-function clearHeld(){held.clear();pedals()}
+function clearHeld(){held.clear();pedals();input.reset()}
 function syncOpponents(current){
  if(Rankings.localOnly||current.waiting)return;
  current.waiting=true;
@@ -7130,15 +7301,19 @@ function updateHUD(){
  text('nextTarget',m?'再跑 '+gap+' m '+(m.kind==='self'?'刷新个人纪录':'超越 '+m.label):'');
 }
 function draw(t){
- const dt=Math.min(Math.max(0,t-last)*.001,.1);last=t;
+ t=Math.max(t,last);
+ const raw=(t-last)*.001,dt=Math.min(raw,.16);last=t;
  if(!document.hidden){
+   if(mode==='running'||mode==='ready')Scene.pace(raw);
    if((mode==='running'||mode==='ready')&&P.markers&&!Rankings.localOnly&&t>=refreshAt)syncOpponents(run);
    if(mode==='running'){
     carry+=dt;
     while(carry>=Motor.dt&&!run.end){
+      const mask=input.sample(t-(carry-Motor.dt)*1000);
+      const drive=mask&1,stop=(mask>>1)&1;
       Scene.remember(run);
-      if(shared)RunProof.tick(run,gas,brake);
-      Race.step(run,gas,brake);carry-=Motor.dt;
+      if(shared)RunProof.tick(run,drive,stop);
+      Race.step(run,drive,stop);carry-=Motor.dt;
     }
     const c=run.car;
     RallyAudio.frame(Math.abs(c.vx)/c.top,gas,brake,!c.grounded,Math.abs(c.wheels[0].slip)*.15,run.activeZone);
@@ -7155,7 +7330,7 @@ function draw(t){
     }
    }
    if(mode==='review')playFilm(dt);
-   else if(!page){elapsed+=dt;Scene.render(elapsed,run,dt)}
+   else if(!page){elapsed+=dt;Scene.render(elapsed,run,dt,mode==='running'?carry/Motor.dt:1)}
  }
  requestAnimationFrame(draw)
 }
@@ -7226,18 +7401,18 @@ function events(){
    }
    if(!controls[k]||!['ready','running'].includes(mode))return;
    e.preventDefault();if(e.repeat)return;
-   RallyAudio.unlock();held.set(k,controls[k]);pedals()
+   RallyAudio.unlock();held.set(k,controls[k]);pedals(e)
  });
- window.addEventListener('keyup',e=>{if(held.delete(e.code))pedals()});
+ window.addEventListener('keyup',e=>{if(held.delete(e.code))pedals(e)});
  all('[data-pedal]').forEach(el=>{
    // Releasing a held pedal after a crash must not tap a results button.
    el.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
    el.addEventListener('pointerdown',e=>{
     if(e.button!==0||!['ready','running'].includes(mode))return;
     e.preventDefault();RallyAudio.unlock();el.setPointerCapture(e.pointerId);
-    held.set(e.pointerId,el.dataset.pedal);pedals()
+    held.set(e.pointerId,el.dataset.pedal);pedals(e)
    });
-   for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{if(held.delete(e.pointerId))pedals()})
+   for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{if(held.delete(e.pointerId))pedals(e)})
  });
  addEventListener('resize',()=>{Scene.resize();if(review)Scene.showFilm(review,0);else Scene.render(elapsed,run,0)});
  addEventListener('blur',()=>{clearHeld();if(mode==='running')pause()});
