@@ -752,7 +752,7 @@ const Garage = {
    axle:[283,1230,558],helmet:[1156,216,90],body:604,wheel:[767,819,191],lamp:[1471,409],tail:[59,361]}
 };
 const Trails={
- alpine:{name:'晴岚山谷',feature:'山谷木桥',level:'入门',about:'沿缓坡穿过高架木桥，练习平稳落地。',color:'#74eca6',tank:14.6,pick:'lynx',tip:'过坡顶时松油门，顺着坡面落地'},
+ alpine:{name:'晴岚山谷',feature:'山谷木桥',level:'入门',about:'沿缓坡穿过高架木桥，练习平稳落地。',color:'#74eca6',tank:14.6,pick:'lynx',tip:'大坡顶松油，车头太高就点刹'},
  dune:{name:'赤焰沙海',feature:'密集沙坎',level:'进阶',about:'连续小坎接陡沙坡，控制油门保持抓地。',color:'#ffbd66',tank:17.2,pick:'bolt',tip:'小坎间点踩油门，长坡前蓄足速度'},
  frost:{name:'极光雪原',feature:'镜面冰道',level:'进阶',about:'雪堤抓地，蓝冰易滑。上冰前提早减速。',color:'#70eaff',tank:15.2,pick:'rover',tip:'蓝冰刹车距离更长，上冰前先减速'},
  moon:{name:'月海环坑',feature:'1/6 重力',level:'探索',about:'飞越陨石坑。轻点踏板，留足时间调姿。',color:'#9cbcff',tank:25,pick:'rover',gravity:2.35,tip:'月面重力仅为 1/6，轻点踏板调姿'},
@@ -837,7 +837,7 @@ function loadArt(progress){
 // Shared by the browser recorder and sync-proof.cjs. Each symbol represents
 // three 120 Hz ticks, low bits first (1 = throttle, 2 = brake, 3 = both).
 const RunFormat = Object.freeze({
-  version:3,
+  version:4,
   alphabet:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',
   // At most 15 minutes and 7,200 characters, allowing an 8 KiB request
   // with space for a short player name and other submission metadata.
@@ -1199,7 +1199,7 @@ const RunProof = (() => {
         const a=secants[i-1],b=secants[i];
         return a*b>0?2*a*b/(a+b):0;
       });
-      const ranges=[],signs=[];
+      const ranges=[],signs=[],climbs=[];
       for(let i=0;i<points.length-1;i++){
         const [x,y]=points[i],[x1,y1]=points[i+1],dx=x1-x;
         const slope=slopes[i]*dx, next=slopes[i+1]*dx;
@@ -1209,6 +1209,11 @@ const RunProof = (() => {
         // Apply gains relative to the grade so adjacent legs always join.
         const delta=(y1-y)*amp+(1-amp)*gain*dx/span;
         const m=slope*amp,m1=next*amp;
+        // Mark the approach to a large climb while the driver still has
+        // room to lift. The signs are visual only, independent of traction.
+        if(base!=='steel'&&delta>2.7&&delta/(dx*ratio)>.34){
+          climbs.push(first+(x+.4*dx)*ratio);
+        }
         if(delta<-3.74&&delta/dx<-.37&&!(base==='steel'&&
           events.some(e=>e.kind==='ramp'&&Math.abs(first+x*ratio-e.to)<2))){
           signs.push(first+x*ratio);
@@ -1222,6 +1227,8 @@ const RunProof = (() => {
           a:gain*n+y*amp+(1-amp)*gain*x/span,b:m,c:3*delta-2*m-m1,d:m+m1-2*delta,
           shift:steep?0:shift,fall});
       }
+      for(const x of climbs)if(signs.every(other=>Math.abs(x-other)>13))signs.push(x);
+      signs.sort((a,b)=>a-b);
       const leg={first,end,events,ranges,signs,precision};
       if(cache.size>=12)cache.delete(cache.keys().next().value);
       cache.set(n,leg);
@@ -1383,7 +1390,7 @@ const RunProof = (() => {
       spinRate:3.12*s.air,
       spinResponse:3.6*Math.fround(Math.pow(1/tune.inertia,.4)),
       trimRate,carryRate:lowGravity?trimRate:(tune.carryRate??trimRate),
-      launch:0, carry:false, airPedal:0, airHold:0,
+      launch:0, climb:0, carry:false, airPedal:0, airHold:0,
       sag:mb*gravity/(count*k), compliance, springRate:k/(c+dt*k),
       bump:tune.stroke*(.92+damp*.08),
       droop:tune.stroke*1.16*(.94+damp*.06)
@@ -1523,8 +1530,11 @@ const RunProof = (() => {
   // the velocity of this launch once, never the ground or a future landing.
   // Steep, energetic jumps retain full control from the lip.
   function takeoff(car,input) {
-    const b=car.body;
-    car.launch=smooth((b.vy-Math.max(7,.60*Math.abs(b.vx)))/1.6);
+    const b=car.body,speed=Math.abs(b.vx);
+    car.launch=smooth((b.vy-Math.max(7,.60*speed))/1.6);
+    // Continuous drive matters before a full stunt launch. Require both
+    // upward speed and a steep departure, so fast shallow bumps stay calm.
+    car.climb=smooth((b.vy-Math.max(5,.47*speed))/1.6);
     car.airPedal=Math.sign(input);
     car.carry=car.airPedal>0;
     car.airHold=0;
@@ -1541,8 +1551,11 @@ const RunProof = (() => {
       car.carry=false;
     }
     car.airHold+=dt;
+    // Torque builds over the first 180 ms of a climb. Lift to stop feeding
+    // it, or counter with the brake to remove momentum already acquired.
     const held=car.carry
-      ? smooth((car.airHold*(car.gravity<earth*.4?.38:1)-.8)/1.2)
+      ? Math.max(car.climb*smooth(car.airHold/.18),
+                 smooth((car.airHold*(car.gravity<earth*.4?.43:1)-.8)/1.2))
       : smooth((car.airHold-.26)/.41);
     const launch=car.launch*(input>0&&!car.carry?.55:1);
     const maxRate=car.spinRate*(input<0?1.075:1);
@@ -7115,8 +7128,8 @@ function buy(i){
 }
 function help(){
  modal('help','驾驶指南','<div class="guide"><strong>地面</strong><span>按住右侧油门加速，左侧刹车减速。停稳后继续按刹车可以倒车。</span>'+
- '<strong>腾空</strong><span>上坡前先加速，借坡腾空。车速和坡度决定能飞多高。</span>'+
- '<strong>空翻</strong><span>小坡上轻点油门微调车头。大跳台上按住油门做后空翻，或松油门，等后轮离地再按住刹车做前空翻。</span>'+
+ '<strong>过坡</strong><span>小坡可以带油过。看到黄色警示牌，留意前方陡坡。接近坡顶松油，车头太高就轻点刹车。</span>'+
+ '<strong>空翻</strong><span>借大跳台腾空，按住油门抬头后翻。想做前空翻，先松油门，等后轮离地再按住刹车。</span>'+
  '<strong>落地</strong><span>松开踏板后车身仍会转。轻点另一侧踏板收住旋转，让车轮顺坡着地。向前飞过 3.5 米并稳稳落地才有奖励。</span>'+
  '<strong>续航</strong><span>碰红色油桶或穿过月面补给光柱即可加油。翻车或油量耗尽时本局结束。</span>'+
  '<strong>升级</strong><span>金币可升级车辆。每张地图完成首次挑战另奖 100 金币。</span>'+
