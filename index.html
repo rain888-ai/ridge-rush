@@ -837,7 +837,7 @@ function loadArt(progress){
 // Shared by the browser recorder and sync-proof.cjs. Each symbol represents
 // three 120 Hz ticks, low bits first (1 = throttle, 2 = brake, 3 = both).
 const RunFormat = Object.freeze({
-  version:4,
+  version:5,
   alphabet:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',
   // At most 15 minutes and 7,200 characters, allowing an 8 KiB request
   // with space for a short player name and other submission metadata.
@@ -930,14 +930,10 @@ const RunProof = (() => {
       add([27,.17],[33,2.51,.57],[34.7,2.98],[41.9,-1.89],[44,-2.31]);
       bridge(55,67,2.18,.30);
       b.approach([72.75,3.82,.52],[74.25,4.21]);
-    } else if(kind===5) {
+    } else {
       add([12,2.2],[18,-.4],[23,.4],[28,-.26],[36,3.43]);
       bridge(40,56,3.72,.30);
       add([58,4.28],[66.6,-1.31],[74,1.38]);
-    } else {
-      add([7,-.63],[20,3.20],[24,2.80]);
-      bridge(34,49,-2.80,.19);
-      add([60,1.58],[64,.90],[70,2.97],[76,-.80]);
     }
   }
   function dune(b) {
@@ -975,14 +971,10 @@ const RunProof = (() => {
           [37,-2.29],[43,.36],[47,-.18]);
       whoops(50,60,.67,.38,5);
       b.approach([69.35,4.1,.61],[70.85,4.56]);
-    } else if(kind===5) {
+    } else {
       whoops(4,19,.22,.31,7);
       add([26,3.52],[32,-1.56],[37,-1.84],[44,1.12],[50,3.82],[56,-.90]);
       whoops(60,70,-.40,.40,5);
-    } else {
-      add([8,-1.65],[12,-.55],[16,-1.92],[25,2.30],[31,1.22],
-          [38,4.20,.55],[40,4.82],[46,-.45],[49,-1.18],[54,-.94]);
-      whoops(56,70,.02,.35,6);
     }
   }
   function frost(b) {
@@ -1015,13 +1007,9 @@ const RunProof = (() => {
       pool(35,49,-.88,.15);add([57,2.25]);
       pool(61,71,1.38,.16);
       b.approach([77.35,3.15,.45],[79,3.49]);
-    } else if(kind===5) {
+    } else {
       add([6,1.04]);pool(15,58,-1.59,.69);
       add([70,3.30],[77,-.54]);
-    } else {
-      add([6,.48],[11,.12],[22,2.95]);
-      pool(30,54,-1.36,.41);
-      add([66,2.46]);pool(73,81,-.36,.11);
     }
   }
   function moon(b) {
@@ -1049,14 +1037,10 @@ const RunProof = (() => {
     } else if(kind===4) {
       add([12,.93],[21,-2.29],[31,1.56],[40,-4.52],[58,-.57],[66,-2.1],[80,.11]);
       mark('crater',12,31);mark('crater',31,58);mark('crater',58,80);
-    } else if(kind===5) {
+    } else {
       add([5,.4],[11,-.52],[23,2.45],[31,-4.06],[51,-4.28],[65,-.32],
           [73,-.84],[80,-.09]);
       mark('crater',5,23);mark('crater',23,65);mark('crater',65,80);
-    } else {
-      add([10,-.37],[20,1.8],[28,-3.90],[36,-.25],[42,-2.30],
-          [48,.29],[55,-3.40],[69,-.40],[78,-1.60]);
-      mark('crater',20,36);mark('crater',36,48);mark('crater',48,69);
     }
   }
   function stunt(b) {
@@ -1091,13 +1075,9 @@ const RunProof = (() => {
       add([5,-1.30]);kicker(11,20,-1.30,.98);
       add([28,-1.05],[36,-3.60],[47,1.74],[54,-2.64]);
       b.approach([59,-1.50]);kicker(63,72,-1.5,1.04);
-    } else if(kind===5) {
+    } else {
       add([12,2.68],[19,-2.41]);kicker(25,34,-2.41,.985);
       add([44,-2.70],[55,.63],[60,-1.02],[70,2.35],[78,-1.27]);
-    } else {
-      kicker(10,17,0,.94);add([29,-1.56],[37,.24],[44,-.81]);
-      kicker(49,56,-.81,.88,false);
-      add([64,-2.60],[73,1.47]);
     }
   }
   function volcano(b) {
@@ -1134,14 +1114,10 @@ const RunProof = (() => {
           [60,7.05,0],[64,7.42],[69,4.43]);
       vent(6,10);mark('ash',11,17);vent(32,36);mark('ash',37,43);
       vent(60,64);mark('ash',65,70);
-    } else if(kind===5) {
+    } else {
       add([8,2.58],[16,5.53,0],[20,5.78],[28,.51],[38,5.32],[42,5.86],
           [53,10,0],[57,10.71],[65,4.17],[72,7.26]);
       vent(16,20);mark('ash',22,29);vent(53,57);mark('ash',58,64);
-    } else {
-      add([8,-.30],[17,3.55,0],[21,3.89],[27.8,-1.7],[40.8,3.82],[46,3.26],
-          [54,6.83,0],[58,7.14],[64,2.93],[73,7.10]);
-      vent(17,21);mark('ash',23,31);vent(54,58);mark('ash',59,66);
     }
   }
 
@@ -1158,19 +1134,188 @@ const RunProof = (() => {
     dust:1.06,crater:1,steel:1.05,boost:1.25,ramp:1.1,
     rock:1.16,ash:.9,vent:1.08
   };
-  // Introduce each shape before reshuffling. Alternating families keeps
-  // consecutive legs distinct even across shuffle boundaries.
+  // A fixed introduction per theme puts the two technical approaches in
+  // the same positions for everyone, including a replay on the server.
   function layout(n,seed) {
-    if(n===0)return 0;
-    if(n<7) {
-      const intro=[0,1,2,4,3,5,6][n];
-      if(intro>=4)return intro;
-      return 1+(intro-1+Math.floor(hash(0,seed+51)*3))%3;
+    const intro=[0,1,2,4,3,5][n];
+    if(!intro||intro>=4)return intro;
+    return 1+(intro-1+Math.floor(hash(0,seed+51)*3))%3;
+  }
+  // Longer runs link short, rideable sections rather than cycling through
+  // the opening legs. Section coordinates are in a 40 m local frame. Scale
+  // height with width to keep shorter sequences from turning into walls.
+  function linkSections(b) {
+    const {first,span,gain,base,rng}=b;
+    // Increase both relief and the frequency of shorter combinations. The
+    // bounded curve leaves room to grow over several kilometres.
+    const heat=(first-360)/(first+820);
+    const late=Math.max(0,(first-600)/(first+480));
+    const count=rng(311)<late*.68 ? 3 : 2;
+    const step=span/count;
+    let from=0;
+    const start=Math.floor(rng(576)*4);
+    const direction=rng(585)<.5?1:3;
+    for(let j=0;j<count;j++){
+      const end=j===count-1?span:step*(j+1+(rng(422+j)-.5)*.10);
+      const scale=(end-from)/40;
+      const pattern=(start+direction*j)%4;
+      const relief=base==='sand'?.63+.24*heat:base==='rock'?.63+.29*heat:.63+.36*heat;
+      const height=relief*(.975+.05*rng(293+j));
+      const ripple=late*(.76+.45*rng(365+j));
+      const pos=x=>x===40?end:from+scale*x;
+      function add(...knots){
+        for(const [x,y,m] of knots){
+          const at=pos(x);
+          b.add([at,gain*at/span+y*scale*height,m===undefined?undefined:m*height]);
+        }
+      }
+      const mark=(kind,a,z)=>b.mark(kind,pos(a),pos(z));
+      function bridge(x,z,y){
+        mark('bridge',x,z);
+        add([x,y,0],[(x+z)/2,y-.24],[z,y,0]);
+      }
+      function sand(x,z,y){
+        mark('whoops',x,z);
+        const k=Math.max(4,Math.round((z-x)*(.38+.13*late)*Math.min(1,scale+.16)));
+        add([x,y]);
+        for(let i=1;i<k;i++){
+          const h=(.48+.16*late)*(.77+.32*rng(741+j*23+i));
+          add([x+(z-x)*i/k,y+(i%2?h:-h)]);
+        }
+        add([z,y]);
+      }
+      function ice(x,z,y,bias){
+        mark('ice',x,z);
+        add([x,y,0],[(x+z)/2,y+bias*.5-.25],[z,y+bias,0]);
+      }
+      function ramp(a,z,y,grade,boost){
+        if(boost)mark('boost',a-3.6,a);
+        mark('ramp',a,z);
+        add([a,y,0],[z,y+(z-a)*grade*.5,grade],[z+1.25,y+(z-a+1.25)*grade*.5]);
+      }
+      function vent(x,y){
+        mark('vent',x,x+4);
+        add([x,y,0],[x+2.85,y+.86,.54],[x+4,y+1.18,0]);
+      }
+
+      if(base==='dirt'){
+        // Rollers, a fixed bridge deck and a second climb on the exit.
+        if(pattern===0){
+          add([4,-1.6],[11,2.95],[15,2.25-ripple],[19,3.3]);
+          bridge(19.8,28,3.3);
+          add([34,-1.23],[37,.55*ripple]);
+        }else if(pattern===1){
+          add([6,2.7],[12,-1.55],[16,.8*ripple]);
+          bridge(20,29,-.85);
+          add([35,2.68],[37.5,1.4-.9*ripple]);
+        }else if(pattern===2){
+          bridge(7,16,2.3);
+          add([22,-2.3],[25,-1.7+ripple],[28,-2.1],[35,2.53]);
+        }else{
+          add([5,-2.5],[12,2.2],[16,1.9-1.6*ripple],[21,2.58],
+              [27,-2.12],[34,1.75],[37,.28-.8*ripple]);
+        }
+      }else if(base==='sand'){
+        if(pattern===0){
+          sand(3,15,.08);
+          add([21,4.02],[27,-.86],[30,.7+.7*ripple],[34,-1.83],[37,.3]);
+        }else if(pattern===1){
+          add([5,2.7],[11,-2.3],[16,1.14],[19,-.21-ripple]);
+          sand(22,34,-.44);
+          add([37,1.26]);
+        }else if(pattern===2){
+          add([4,-1.65],[11,3.0],[14,1.2-.53*ripple],[17,2.28],[23,-2.1]);
+          sand(27,37,.3);
+        }else{
+          add([4,2.15],[8,-.89],[12,1.6],[16,-1.7]);
+          sand(19,29,-.15);
+          add([34,3.2],[37,.92-.4*ripple]);
+        }
+      }else if(base==='snow'){
+        // The steep work is on snow. Ice remains shallow enough to brake on.
+        if(pattern===0){
+          ice(5,17,-1.7,.32);
+          add([24,2.93],[28,1.72-1.65*ripple],[32,2.45],[37,-.9]);
+        }else if(pattern===1){
+          add([6,2.76],[13,-1.85],[16,-1.18+1.1*ripple]);
+          ice(20,32,-1.68,.38);
+          add([37,1.75]);
+        }else if(pattern===2){
+          ice(4,13,.85,-.35);
+          add([18,-2.1],[25,2.15]);
+          ice(26,35,2.08,-.46);
+        }else{
+          add([6,-2.3],[13,2.3],[16,1.82-1.21*ripple]);
+          ice(20,30,2.1,-.42);
+          add([36,-2.05]);
+        }
+      }else if(base==='dust'){
+        // Different entry and exit rims, with low ridges inside the bowls.
+        if(pattern===0){
+          add([6,1.61,.33],[7.5,1.98],[15,-3.32],[20,-2.6+1.5*ripple],
+              [24,-3.02],[33,1.3],[37,-.59]);
+          mark('crater',6,33);
+        }else if(pattern===1){
+          add([4,.76],[11,-2.93],[17,.47],[20,.64+.68*ripple],[26,-2.88],
+              [31,-2.38],[37,.54]);
+          mark('crater',4,17);mark('crater',20,37);
+        }else if(pattern===2){
+          add([5,-1.54],[12,1.8,.32],[13.5,2.05],[21,-3.37],[25,-2.64+1.3*ripple],
+              [29,-3.65],[37,.36]);
+          mark('crater',12,37);
+        }else{
+          add([5,1.05],[12,-3.3],[19,.3],[23,-.6-1.35*ripple],
+              [30,1.36],[35,-1.85]);
+          mark('crater',5,19);mark('crater',30,40);
+        }
+      }else if(base==='steel'){
+        // Interleave boosted kickers with unpowered return jumps.
+        if(pattern===0){
+          ramp(6,13,0,1.02,true);
+          add([22,-2.08],[26,-1.28+1.25*ripple],[30,-1.7],[36,1.85]);
+        }else if(pattern===1){
+          add([5,2.63],[12,-2.65]);ramp(17,25,-2.65,1.05,j===0);
+          add([32,-2.44],[37,.57]);
+        }else if(pattern===2){
+          ramp(5,11,0,.84,false);
+          add([19,-2.74],[24,.55]);
+          ramp(26,31,.55,.91,false);
+          add([37,-.54]);
+        }else{
+          add([4,-2.18],[11,2.37],[17,-1.95]);
+          ramp(21,28,-1.95,1.08,true);
+          add([35,-1.8]);
+        }
+      }else{
+        // The volcanic slope also gains seven metres per full leg.
+        if(pattern===0){
+          add([5,2.66]);vent(9,1.17);
+          add([19,-2.31],[23,-1.2+ripple],[26,-1.62],[33,2.23]);
+          mark('ash',15,21);
+        }else if(pattern===1){
+          add([6,-2.5],[13,1.58],[17,-.82]);vent(21,.43);
+          add([30,-2.53],[36,.77]);
+          mark('ash',28,34);
+        }else if(pattern===2){
+          vent(5,1.67);add([16,-2.87],[23,1.16]);vent(26,1.24);
+          add([36,-1.69]);mark('ash',12,19);
+        }else{
+          add([5,2.58],[12,-2.48],[18,.93],[22,-1.6]);vent(28,1.93);
+          add([37,-.83]);mark('ash',9,16);
+        }
+      }
+      if(j<count-1)b.add([end,gain*end/span,0]);
+      from=end;
     }
-    const order=1+Math.floor((n-7)/6),group=(n-7)%2;
-    const rotate=Math.floor(hash(order,seed+51+group)*3);
-    const direction=hash(order,seed+37+group)<.5?2:1;
-    return 1+group*3+(Math.floor((n-7)/2)*direction+rotate)%3;
+  }
+
+  // Give the driver two opening legs to learn the surface. The first
+  // technical fuel approaches are deliberately lower than the later hills.
+  function entryHeight(base,n,original){
+    if(base==='sand')return .74+.034*n;
+    if(base==='rock')return n<2?original:.77+.031*n;
+    if(n<3)return original;
+    return (base==='dirt'?.97:base==='snow'?1.12:base==='steel'?.9:.84)+.033*(n-3);
   }
   function make(key) {
     const cfg=stages[key]||stages.alpine;
@@ -1180,8 +1325,7 @@ const RunProof = (() => {
     function build(n) {
       const rng=j=>hash(n*113+j,seed);
       const first=refuel(n),end=refuel(n+1),ratio=(end-first)/span;
-      const amp=1+cfg.scale*Math.min(1,n/6)*(rng(98)*.31+.69);
-      const kind=layout(n,seed);
+      const amp=n>=6?1:entryHeight(base,n,1+cfg.scale*n/6*(rng(98)*.31+.69));
       const points=[[0,0,0]],events=[];
       const add=(...args)=>points.push(...args);
       const mark=(kind,a,b)=>events.push({from:first+a*ratio,to:first+b*ratio,kind});
@@ -1189,7 +1333,8 @@ const RunProof = (() => {
       // skip a station, but braking before takeoff keeps the supply in reach.
       let precision=false;
       function approach(...args){precision=true;add(...args)}
-      cfg.build({add,mark,rng,kind,late:n>=3,approach,points});
+      if(n>=6)linkSections({first,span,gain,base,add,mark,rng});
+      else cfg.build({add,mark,rng,kind:layout(n,seed),late:n>=3,approach,points});
       points.push([span,gain,0]);
       // Shape-preserving cubic Hermite interpolation. Zero derivative at
       // peaks and troughs, harmonic mean at transitional knots.
@@ -7236,6 +7381,7 @@ function start(){
  const recent=boards[P.track];
  const initialBoard=!shared?recent:recent?.online&&!recent.from&&Date.now()-recent.received<15000?recent:null;
  run=Race.start(initialBoard,notice);
+ run.nextTerrainHint=200;
  if(shared&&Rankings.enabled())RunProof.start(run);
  syncOpponents(run);
  mode='ready';carry=0;last=performance.now();tipLeft=0;tipPriority=0;
@@ -7331,8 +7477,22 @@ function playFilm(dt){
  if(r.at>=r.duration){leaveFilm();return}
  Scene.showFilm(r,dt*.6)
 }
+const terrainHints={
+ alpine:'木桥接陡坡',dune:'沙坎越来越密',frost:'冰面与雪坡交替',
+ moon:'连续陨石坑',stunt:'连续跳台',volcano:'喷口接陡坡'
+};
 function updateHUD(){
  const {car,distance,earned,fuel,toFuel,best,markers}=run;
+ if(distance>=run.nextTerrainHint){
+   const mark=run.nextTerrainHint;
+   run.nextTerrainHint=mark===200?500:mark===500?1000:mark+1000;
+   // Never displace safety warnings, low fuel, personal records or tricks.
+   if(!run.end&&fuel>.2&&(tipLeft<=.35||tipPriority<2)){
+     const hint=mark===200?'前方坡度加大':mark===500?terrainHints[run.track]:
+       mark===1000?'坡间距缩短':mark===2000?'连续起伏增多':'继续挑战';
+     notice(mark+' m · '+hint,1);
+   }
+ }
  const largest=Math.max(distance,best,earned);
  $('hud').classList.toggle('longRun',largest>=1000);
  $('hud').classList.toggle('marathon',largest>=10000);
