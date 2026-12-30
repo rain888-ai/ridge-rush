@@ -325,7 +325,32 @@ form button{flex:0 0 auto;height:44px;font-size:16px}
  .actions button{font-size:14px;padding-inline:6px}.actions button.compact{flex-basis:36px}
  #panel{padding:13px}h1{font-size:20px}
 }
-@media(pointer:coarse){kbd{display:none}}
+/* Keep mouse targets usable while making room for keyboard runs. */
+@media(min-aspect-ratio:89/100) and (min-width:720px){
+ #hud.keys .pedal{width:clamp(112px,10vw,166px);height:clamp(52px,9.8vh,94px);padding-bottom:.33em;font-size:clamp(16px,2.5vh,23px)}
+ #hud.keys .pedal i{top:16%;height:26%}
+ #hud.keys kbd{display:block}
+}
+@media(pointer:coarse){
+ kbd{display:none}
+ #hud .sq{min-width:44px;min-height:44px}
+ #hud .topLeft{left:max(var(--edge),env(safe-area-inset-left))}
+ #hud .topLeft,#hud .topRight{top:max(var(--top),env(safe-area-inset-top))}
+ #hud #environment{top:calc(max(var(--top),env(safe-area-inset-top)) + max(44px,var(--ui)) + 10px)}
+ #hud .gas{right:max(calc(var(--edge)*1.4),env(safe-area-inset-right))}
+}
+@media(pointer:coarse) and (min-aspect-ratio:89/100){
+ #hud .pedal{bottom:max(5.5svh,env(safe-area-inset-bottom))}
+ /* Keep the speed readout off the landing strip. */
+ #hud #telemetry{display:flex;position:absolute;top:max(var(--top),env(safe-area-inset-top));left:50%;transform:translateX(-50%);align-items:center;gap:clamp(12px,2.1vw,22px)}
+ #telemetry #odometer,#telemetry #speedometer{position:static;transform:none}
+ #telemetry #speedometer{padding:.22em .62em}
+ #hud #nextTarget{bottom:max(5.5svh,env(safe-area-inset-bottom));max-width:49vw}
+}
+#telemetry{display:contents}
+@media(min-aspect-ratio:89/100){
+ #hud #tip.approach{top:calc(max(var(--top),env(safe-area-inset-top)) + var(--ui) * 1.82 + 8px);left:max(var(--edge),env(safe-area-inset-left));transform:none;font-size:clamp(13px,min(1.48vw,2.6vh),24px);padding:.35em .68em}
+}
 
 #nextTarget{max-width:53vw;overflow:hidden;white-space:normal;text-align:center;overflow-wrap:anywhere}
 #tip{overflow-wrap:anywhere}
@@ -700,7 +725,10 @@ header .replay svg{width:21px;height:21px;color:var(--amber)}
   <div class="fuel"><img data-art="fuel" alt="燃油"><div><i id="tank"></i></div></div>
   <div class="sub"><span><img data-art="coin" alt="金币"><b id="loot">0</b></span><span><svg><use href="#gas"/></svg><b id="supply"></b> m</span></div>
  </div>
- <div id="odometer"><b id="distance">0</b> m<small id="best"></small></div>
+ <div id="telemetry">
+  <div id="odometer"><b id="distance">0</b> m<small id="best"></small></div>
+  <div id="speedometer"><b id="speed">0</b> km/h</div>
+ </div>
  <div class="topRight">
   <button class="sq metal" data-do="sound" aria-label="切换声音"></button>
   <button class="sq metal" data-do="pause" aria-label="暂停"><svg><use href="#pause"/></svg></button>
@@ -709,7 +737,6 @@ header .replay svg{width:21px;height:21px;color:var(--amber)}
  <div id="tip" hidden></div>
  <div id="flight" hidden></div>
  <div id="nextTarget" role="status" aria-live="off"></div>
- <div id="speedometer"><b id="speed">0</b> km/h</div>
  <button class="pedal brake" data-pedal="brake"><i></i>刹车<kbd>←</kbd></button>
  <button class="pedal gas" data-pedal="gas"><i></i>油门<kbd>→</kbd></button>
 </main>
@@ -5475,7 +5502,7 @@ const DriveFrame=(()=>{
 // Ridge Rush | world renderer. The simulation and renderer share the same height sampler.
 const Scene=(()=>{
 const canvas=document.getElementById('view'),g=canvas.getContext('2d',{alpha:false});
-let w,h,ratio,nativeRatio,minRatio,small,ref=0,wide=0,skyZoom=0,following;
+let w,h,ratio,nativeRatio,minRatio,small,wideTouch,ref=0,wide=0,skyZoom=0,following;
 const displayPose=DriveFrame.pose(),budget=DriveFrame.budget();
 const parts={}, foliage={}, ui={};
 const iconBoxes={coin:[44,46,530,536],trophy:[625,48,610,552],fuel:[36,645,543,604],tool:[624,648,603,596]};
@@ -5531,6 +5558,7 @@ function prepare(){
 }
 function resize(){
  w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);small=w/h<.89;
+ wideTouch=!small&&matchMedia('(pointer:coarse)').matches;
  nativeRatio=Math.min(2,devicePixelRatio||1,2550/w,2410/h);
  // Preserve a crisp foreground on handsets and a 1200px-wide field on
  // software-rendered desktops. Only sustained missed frames reduce pixels.
@@ -5768,8 +5796,13 @@ function backdrop(v){
    for(const crest of road.warnings?.(left,left+w/px+2)||[]){
       const x=crest-1.05;
       g.save();g.translate(X(x),Y(x));g.scale(px/90,px/90);
-      g.fillStyle='#1e2234';g.fillRect(-4,-139,8,152);
-      g.translate(0,-135);g.rotate(Math.PI/4);
+      // A high post clears the roof on approach. Shorten it at the
+      // skyline so the warning stays visible on steep climbs.
+      const clearance=wideTouch?Math.max(84,h*.244):h*.19;
+      const post=clamp((Y(x)-clearance)*90/px,135,268);
+      g.fillStyle='#1e2234';g.fillRect(-4,-post,8,post+13);
+      g.fillStyle='#e6ecf1';g.fillRect(-2,-post,3,post);
+      g.translate(0,-post);g.rotate(Math.PI/4);
       g.fillStyle='#ffcc20';g.strokeStyle='#272431';g.lineWidth=5;
       g.beginPath();g.roundRect(-28,-28,56,56,5);g.fill();g.stroke();
       g.rotate(-Math.PI/4);g.font='900 42px sans-serif';g.fillStyle='#2b2330';g.textAlign='center';g.fillText('!',0,15);
@@ -5911,7 +5944,9 @@ function render(t,run,dt=0,alpha=1){
  const car=run&&alpha<1?displayPose(run,alpha):run?.car,theme=run?.track||P.track;
  const game=!!car,road=run?.road,cam=car?.x||0,ground=road?.ground||(()=>0);
  if(following!==run){wide=0;skyZoom=0;ref=0;following=run}
- const stdPx=Math.min(w/(small?10.1:16.4),h/7.4);
+ // Leave the lower corners clear for the driver's thumbs. Only the
+ // projection changes, never the vehicle, terrain or replay inputs.
+ const stdPx=Math.min(w/(small?10.1:16.4),h/(wideTouch?8.9:7.4));
  if(game){
    wide+=(clamp((car.vx-7)/14,0,1)-wide)*(1-Math.exp(-dt*2.6));
    const peek=clamp(car.vy/car.gravity,0,.56),future=car.x+Math.max(0,car.vx)*peek;
@@ -5921,15 +5956,17 @@ function render(t,run,dt=0,alpha=1){
  }
  const magnify=P.car==='moto'?1.30:P.car==='flip'?1.06:1;
  const px=game?stdPx/(1+wide*(small?.17:.12)+skyZoom):Math.min(w/(small?6.26:11.24),h/7.05)*magnify;
- const left=game?cam-w*(small?.283:.239)/px:-w*.5/px;
+ const anchor=small?.283:wideTouch?.305:.239;
+ const left=game?cam-w*anchor/px:-w*.5/px;
  const level=ground(cam);
  const target=game?level*.36+ground(cam+2.3)*.28+car.y*.36-car.spec.radius*.31:0;
  if(game){
    ref+=(target-ref)*(1-Math.exp(-dt*7.7));
    const cap=Math.min(car.y+.009*h/px,level+.178*h/px);
-   ref=Math.max(car.y-.293*h/px,Math.min(ref,cap))
+   ref=Math.max(car.y-(wideTouch?.204:.293)*h/px,Math.min(ref,cap))
  }else ref=0;
- const base=h*(game?(small?.596:.65):(small?.569:.649))+ref*px;
+ const horizon=small?.596:wideTouch?.55:.65;
+ const base=h*(game?horizon:(small?.569:.649))+ref*px;
  const v={w,h,base,px,left,cam,ground,theme,time:t,menu:!game,road,features:[]};
  if(run?.wreck)Crash.camera(v,run.wreck,small);
  if(run?.fx)Crash.shake(v,run.fx,run.wreck?.age);
@@ -6463,7 +6500,7 @@ function createStandings({$,svg,btn,art,escapeHTML,modal,toast,trackKeys,boards,
     const form=current.leagueStatus==='unnamed'?
       '<form id="resultForm" novalidate>'+
         '<input id="resultNick" aria-label="上榜昵称" aria-describedby="resultHelp" placeholder="输入公开昵称" required maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="send">'+
-        '<button type="submit" class="gold">立即上榜</button>'+
+        '<button type="submit" class="metal">立即上榜</button>'+
         '<span id="resultHelp" role="status">昵称只填一次，之后自动上榜</span>'+
       '</form>':'';
     return '<div class="finishLeague">'+art('trophy')+form+
@@ -7381,7 +7418,7 @@ const carKeys=Object.keys(Garage),trackKeys=Object.keys(Trails), images={},board
 let run=null,mode='boot',page='',focusBefore,boardTrack,boardLocal=false,boardEpoch=0,submission=false;
 let last=0,carry=0,elapsed=0,finishDelay=0,tipLeft=0,tipPriority=0,toastTimer=0;
 let refreshAt=0,review=null;
-let gas=0,brake=0;
+let gas=0,brake=0,crestSeen=false;
 const held=new Map(),input=DriveFrame.buffer();
 const level=k=>1+P.upgrades[k].reduce((a,b)=>a+b,0);
 const text=(id,txt)=>{if($(id).textContent!==String(txt))$(id).textContent=txt};
@@ -7410,9 +7447,10 @@ function toast(msg){
  clearTimeout(toastTimer);text('toast',msg);$('toast').hidden=false;
  toastTimer=setTimeout(()=>$('toast').hidden=true,1850)
 }
-function notice(msg,priority=0){
+function notice(msg,priority=0,approach=false){
  if(tipLeft>.35&&priority<tipPriority)return;
- tipLeft=priority>=3?1.66:priority===2?1.27:1.05;tipPriority=priority;
+ tipLeft=approach?1.5:priority>=3?1.66:priority===2?1.27:1.05;tipPriority=priority;
+ $('tip').classList.toggle('approach',approach);
  $('tip').hidden=false;$('tip').classList.toggle('earned',priority>=3);text('tip',msg)
 }
 function installArt(){
@@ -7520,7 +7558,9 @@ function help(){
  '<strong>落地</strong><span>松开踏板后车身仍会转。轻点另一侧踏板收住旋转，让车轮顺坡着地。向前飞过 3.5 米并稳稳落地才有奖励。</span>'+
  '<strong>续航</strong><span>碰红色油桶或穿过月面补给光柱即可加油。翻车或油量耗尽时本局结束。</span>'+
  '<strong>升级</strong><span>金币可升级车辆。每张地图完成首次挑战另奖 100 金币。</span>'+
- '<strong>键盘</strong><span>→ 或 D 加速，← 或 A 刹车。Esc 暂停，R 重新开始。</span></div>'+
+ (matchMedia('(pointer:coarse)').matches
+  ?'<strong>触控</strong><span>左手按刹车，右手按油门。点右上角暂停，可继续或重开。</span>'
+  :'<strong>键盘</strong><span>→ 或 D 加速，← 或 A 刹车。Esc 暂停，R 重新开始。</span>')+'</div>'+
  '<label class="setMarkers">显示个人纪录与超越提示<input type="checkbox" id="markers" '+(P.markers?'checked':'')+'></label>'+
  '<p class="foot">'+(shared?'每张地图独立排名。超过其他车手的最远距离时会提示对方昵称。结算时输入一次昵称，之后自动上榜。可在车库点击昵称修改设置。':Rankings.localOnly?'成绩仅保存在当前浏览器。':'超越提示按此服务器的真实成绩计算。')+'</p><div class="actions">'+btn('close','知道了','gold')+'</div>','narrow');
  $('markers').onchange=()=>{P.markers=$('markers').checked;save()}
@@ -7589,11 +7629,12 @@ function openBoard(track=P.track,local=false){
 
 function pedals(event){
  const at=input.stamp(event);
+ if(event)$('hud').classList.toggle('keys',event.type==='keydown');
  const commands=Array.from(held.values());gas=Number(commands.includes('gas'));brake=Number(commands.includes('brake'));
  all('[data-pedal]').forEach(el=>el.classList.toggle('pressed',commands.includes(el.dataset.pedal)));
  if(mode==='ready'&&(gas||brake)){
     mode='running';$('tip').hidden=true;tipLeft=0;last=at;
-    notice(Trails[run.track].tip)
+    if(run.track!=='alpine')notice(Trails[run.track].tip)
  }
  if(mode==='running')input.change(at,gas,brake)
 }
@@ -7627,7 +7668,7 @@ function start(){
  if(shared&&Rankings.enabled())RunProof.start(run);
  syncOpponents(run);
  mode='ready';carry=0;last=performance.now();tipLeft=0;tipPriority=0;
- $('tip').classList.remove('earned');$('tip').hidden=false;
+ $('tip').classList.remove('earned','approach');$('tip').hidden=false;
  const touch=matchMedia('(pointer:coarse)').matches;
  const hint=touch?'按住油门出发':'按住 → 或右侧油门出发';
  const goal=Goals[run.track][0];
@@ -7718,6 +7759,12 @@ const terrainHints={
 };
 function updateHUD(){
  const {car,distance,earned,fuel,toFuel,best,markers}=run;
+ // The opening bridge ends at 22 m. Coach once per session on the
+ // approach, without interrupting high-priority awards or fuel alerts.
+ if(!crestSeen&&run.track==='alpine'&&!run.end&&car.x>=24&&car.x<39&&(tipLeft<=.35||tipPriority<2)){
+   crestSeen=true;
+   notice('坡顶松油，车头过高轻刹',1,true)
+ }
  if(distance>=run.nextTerrainHint){
    const mark=run.nextTerrainHint;
    run.nextTerrainHint=mark===100?250:mark===250?500:mark===500?1000:mark+1000;
